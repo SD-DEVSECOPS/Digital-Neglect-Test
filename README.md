@@ -6,7 +6,7 @@ Open the [tool menu](index.html) to run a digital assessment, score paper forms 
 | --- | --- | --- |
 | [Star cancellation](star-cancellation.html) | On-screen cancellation strokes | CSV results, test image and stroke pattern |
 | [Line bisection](line-bisection.html) | On-screen midpoint marks | CSV results and a pattern image |
-| [Score paper forms](paper-line-bisection.html) | One or more photos of the standard form, optionally a previous paper workbook | Patient summary and individual line measurements |
+| [Score paper forms](paper-line-bisection.html) | Photos of completed 20-line Schenkenberg line bisection forms. Optionally, a previous paper results workbook. | Patient summary and individual line measurements |
 | [Merge digital results](merge-digital-results.html) | Master patient list (.xlsx) and digital exports (.csv or .xlsx) | Master workbook with digital result columns |
 | [Merge by patient ID](merge-by-patient-id.html) | Master workbook and paper results workbook (.xlsx) | One row per study ID, with optional priority columns |
 
