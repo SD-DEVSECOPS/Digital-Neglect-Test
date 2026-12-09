@@ -62,7 +62,3 @@ Select the master workbook and the paper workbook. The ID merger reads headers i
 Column A is **Patient ID**, shared across both sources. Column B is **Patient Name**, taken from the master when available. Choose additional fields in the order you want from column C. With no selections, master fields come first, followed by paper fields prefixed with **Paper test**. Known tool headers are translated. Custom research columns retain their supplied labels.
 
 The merged sheet includes IDs appearing in either workbook. Cells from an absent source remain empty. Save as `patient_id_merged.xlsx` using the download button. Other worksheets are carried over, and the merged sheet contains the stored cell values. Recalculate and save formula cells in Excel first if they have no stored result.
-
-## Publish on GitHub Pages
-
-Extract the ZIP and upload its contents together to the repository root, including **index.html** and **workbook-fields.js**. Publish that folder with GitHub Pages. No build command or package installation is required. The menu uses relative links and works under a repository subpath. Previously shared tool links redirect to the corresponding pages.
