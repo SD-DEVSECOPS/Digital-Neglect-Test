@@ -1,0 +1,224 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Workbook guide · Neglect digital test</title><style>
+*{box-sizing:border-box}body{margin:0;color:#173b36;background:#f7f7f0;font:16px/1.5 system-ui,sans-serif}main,nav,footer{max-width:1060px;margin:auto;padding:0 24px}header{border-bottom:1px solid #d5dfd5}nav{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}nav b{display:flex;align-items:center;gap:9px}nav b:before{content:'✳';font-size:26px;color:#367f70}a{color:inherit;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font:normal clamp(40px,6.6vw,78px)/1.07 Georgia,serif;letter-spacing:-.05em}h2{font:normal 29px/1.3 Georgia,serif;margin:32px 0 15px}.intro{margin:48px 0 26px}.intro p{max-width:650px;color:#51635b;margin-top:12px;font-size:18px}.grid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}.tests{grid-template-columns:1fr 1fr}.card{position:relative;display:block;padding:23px;background:#fff;border:1px solid #d6dfd5;border-radius:15px;text-decoration:none}.card:hover,.card:focus-visible{border-color:#337764;outline:2px solid #337764;outline-offset:2px}.card h3{font-size:20px;font-weight:650;margin-bottom:8px}.card p{color:#4d625a;font-size:15px}.card .go{display:block;color:#205d4e;font-weight:650;font-size:14px;margin-top:20px}.tests .card{background:#e5f1e8}.tests .card:nth-child(2){background:#f2eada}.stim{display:block;height:37px;color:#346f5e;font-size:23px;letter-spacing:5px}.line{width:93px;margin:17px 0 19px;height:2px;background:#7b6240;position:relative}.line:after{content:'';position:absolute;left:54%;top:-8px;width:2px;height:17px;transform:rotate(12deg);background:#7b6240}footer{margin:32px auto 24px;border-top:1px solid #d5dfd5;padding-top:16px;color:#53665c;font-size:14px}@media(max-width:720px){.grid{grid-template-columns:1fr}.intro{margin:30px 0 20px}.card{padding:18px}}
+main{padding-bottom:4rem}main p,main table,main li{margin:12px 0}main table{display:block;overflow:auto;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #c8d4ca}h1{font-size:48px;margin-top:30px}h3{margin-top:24px;}</style><header><nav><a href="index.html">← Tool menu</a></nav></header><main><h1 id="neglect-digital-test">Workbook guide</h1>
+<p>Open the <a href="index.html">tool menu</a> to run a digital
+assessment, score paper forms or combine patient results in Excel. The
+assessments open in their own full page to preserve the test area. Use
+the browser Back button to return to the menu after exporting your
+results.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Input</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="star-cancellation.html">Star cancellation</a></td>
+<td>On-screen cancellation strokes</td>
+<td>CSV results, test image and stroke pattern</td>
+</tr>
+<tr class="even">
+<td><a href="line-bisection.html">Line bisection</a></td>
+<td>On-screen midpoint marks</td>
+<td>CSV results and a pattern image</td>
+</tr>
+<tr class="odd">
+<td><a href="paper-line-bisection.html">Score paper forms</a></td>
+<td>One or more photos of the standard form, optionally a previous paper
+workbook</td>
+<td>Patient summary and individual line measurements</td>
+</tr>
+<tr class="even">
+<td><a href="merge-digital-results.html">Merge digital results</a></td>
+<td>Master patient list (.xlsx) and digital exports (.csv or .xlsx)</td>
+<td>Master workbook with digital result columns</td>
+</tr>
+<tr class="odd">
+<td><a href="merge-by-patient-id.html">Merge by patient ID</a></td>
+<td>Master workbook and paper results workbook (.xlsx)</td>
+<td>One row per study ID, with optional priority columns</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prepare-the-workbooks">Prepare the workbooks</h2>
+<p>Start the master list with <strong>Patient ID</strong>,
+<strong>Patient Name</strong> and <strong>Age</strong> in row 1. Use the
+same study ID for the same person in the paper workbook. Digital CSV
+filenames begin with a generated file code. That code identifies an
+export and must not be used as the study ID.</p>
+<table>
+<thead>
+<tr class="header">
+<th>English field or sheet</th>
+<th>Earlier Turkish label</th>
+<th>Where it is needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patient ID</td>
+<td>Hasta No, Numara</td>
+<td>Required in both workbooks for the final ID merge. PatientID and
+Number are also accepted.</td>
+</tr>
+<tr class="even">
+<td>Patient Name</td>
+<td>Hasta</td>
+<td>Required for both merges. Enter the full name in one cell in the
+master and paper summary.</td>
+</tr>
+<tr class="odd">
+<td>Age</td>
+<td>Yaş</td>
+<td>Required master column for matching individual digital exports. Use
+the same age as the test record.</td>
+</tr>
+<tr class="even">
+<td>Patient Summary</td>
+<td>Hasta özeti</td>
+<td>Required paper worksheet for the ID merge. One row per
+participant.</td>
+</tr>
+<tr class="odd">
+<td>Lines</td>
+<td>Çizgiler</td>
+<td>Paper detail sheet with one row per printed line. Retain it when
+appending forms.</td>
+</tr>
+<tr class="even">
+<td>File, Length (cm), Status</td>
+<td>Dosya, Uzunluk (cm), Durum</td>
+<td>Source photograph, template length and review outcome in paper
+results.</td>
+</tr>
+<tr class="odd">
+<td>Mean signed deviation (%), Mean absolute deviation (%)</td>
+<td>Yönlü ortalama (%), Mutlak ortalama (%)</td>
+<td>Average directional displacement and average magnitude of
+displacement.</td>
+</tr>
+<tr class="even">
+<td>Standard deviation (percentage points)</td>
+<td>Standart sapma (yüzde puanı)</td>
+<td>Sample standard deviation of signed deviations.</td>
+</tr>
+<tr class="odd">
+<td>Measured, Blank, Unmeasurable</td>
+<td>Ölçülen, Boş, Ölçülemedi</td>
+<td>Counts and percentages for the scored lines.</td>
+</tr>
+<tr class="even">
+<td>Right, Left, Centre</td>
+<td>Sağ, Sol, Merkez</td>
+<td>Counts and percentages among measured scored lines.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="example">Example</h3>
+<p>Suppose the master row contains <code>P017 | Alex Example | 62</code>
+under <code>Patient ID | Patient Name | Age</code>. The English digital
+CSV records Name = Alex, Surname = Example and Age = 62. The digital
+merger uses these values to find the master row. When reviewing the
+paper photograph, enter <strong>P017</strong> in <strong>Patient
+ID</strong>. The final merger uses P017 to place both sets of results on
+one row, even if the spelling on the photograph differs.</p>
+<h2 id="digital-assessments">Digital assessments</h2>
+<p>Both tests open in English and retain their Turkish and German
+language options. In Star Cancellation, review the target and distractor
+settings and time limit, run the task, then export the CSV. In Line
+Bisection, check the line count and display calibration before starting.
+The supplied version starts at 10 lines. Set it to 20 for a 20-line
+digital session. Keep the CSV if you plan to use the digital results
+merger.</p>
+<p>The spreadsheet and photo tools process their input files locally.
+The digital Line Bisection test also retains its separate, optional
+<strong>Save Results</strong> action. It sends an email-derived
+participant identifier, age, stroke status, display dimensions and
+summary measures to the configured endpoint at
+<code>lbt-api.sdswat93.workers.dev/api/results</code>. Downloading the
+CSV is a separate action. GitHub Pages serves the files and does not
+provide that external service.</p>
+<h2 id="merge-digital-results-into-the-master">Merge digital results
+into the master</h2>
+<ol type="1">
+<li>Select the master workbook. The tool searches the first 20 populated
+rows of each sheet for the patient name and age headers. For a workbook
+that will also be used in the ID merger, put headers in row 1.</li>
+<li>Select the individual test exports together. An Excel test export
+should contain the original CSV-style layout on its first worksheet. The
+tool reads the participant and test fields from the file and can also
+read a filename shaped like
+<code>12345678_alex_example_62.csv</code>.</li>
+<li>Review the matches. Automatic matching requires matching age and a
+sufficiently distinctive name. You can assign an uncertain file manually
+or leave it skipped. A previously filled patient/test group is
+protected. If two files target the same patient and test, skip the
+unwanted file before exporting.</li>
+<li>Download the workbook. New columns are grouped under <strong>Line
+Bisection</strong> and <strong>Star Cancellation</strong>. Use this file
+as the master for the next batch. Unmatched files add no results.</li>
+</ol>
+<h2 id="score-paper-forms">Score paper forms</h2>
+<ol type="1">
+<li>Select one photograph per form. To append new patients, also select
+a previous paper results workbook. The patient name starts with the
+filename and can be edited. Enter the study ID if available. An empty ID
+can be filled in the summary sheet before the final merge.</li>
+<li>Review the orientation. The printed heading identifies line 1. If
+needed, choose the edge containing the heading in the original
+photograph to rotate and analyse that form again. Check each endpoint
+and pen intersection, particularly near folds and shadows. Mark an
+untouched line <strong>Blank</strong> and an unreadable line
+<strong>Unmeasurable</strong>.</li>
+<li>Approve each form in turn. The download includes approved forms
+only. The paper append workflow skips duplicate patient names after
+normalization, so check names before approving. Patients sharing a name
+or repeat visits need separate handling before using this append
+workflow.</li>
+<li>Download <code>paper_linebisection_test_results.xlsx</code>. A new
+workbook has English sheet and field names. Appending to an older
+workbook keeps the existing sheets and aligns recognized Turkish headers
+to the new fields.</li>
+</ol>
+<p>The form has 20 lines. From the printed heading, their lengths in cm
+are 14, 20, 10, 12, 14, 20, 16, 10, 18, 16, 14, 18, 12, 20, 12, 14, 10,
+16, 18 and 14. All lines appear in the detail sheet. Only <strong>lines
+2–19</strong> contribute to the summary.</p>
+<p>Signed deviation (%) is 100 × signed distance from the midpoint along
+the line ÷ half the line length. Right is positive and left is negative.
+Completion percentages use 18 as the denominator. Direction percentages
+use the number of measured lines among those 18. Blank or unmeasurable
+lines are excluded from means. Sample standard deviation uses n − 1 and
+requires two measured lines. Decimal measurements display to two places.
+The endpoint and intersection estimates depend on photograph quality and
+reviewer corrections.</p>
+<h2 id="final-merge-and-column-order">Final merge and column order</h2>
+<p>Select the master workbook and the paper workbook. The ID merger
+reads headers in the first worksheet row and looks for the named
+<strong>Patient Summary</strong> sheet in the paper workbook. Fill the
+ID for every populated patient row. Duplicate IDs within a source and
+conflicting ID aliases on a row must be resolved. Digit-only IDs compare
+without leading zeros, so 0017 and 17 match. A prefixed ID such as P017
+is compared as text.</p>
+<p>Column A is <strong>Patient ID</strong>, shared across both sources.
+Column B is <strong>Patient Name</strong>, taken from the master when
+available. Choose additional fields in the order you want from column C.
+With no selections, master fields come first, followed by paper fields
+prefixed with <strong>Paper test</strong>. Known tool headers are
+translated. Custom research columns retain their supplied labels.</p>
+<p>The merged sheet includes IDs appearing in either workbook. Cells
+from an absent source remain empty. Save as
+<code>patient_id_merged.xlsx</code> using the download button. Other
+worksheets are carried over, and the merged sheet contains the stored
+cell values. Recalculate and save formula cells in Excel first if they
+have no stored result.</p>
+<h2 id="publish-on-github-pages">Publish on GitHub Pages</h2>
+<p>Extract the ZIP and upload its contents together to the repository
+root, including <strong>index.html</strong> and
+<strong>workbook-fields.js</strong>. Publish that folder with GitHub
+Pages. No build command or package installation is required. The menu
+uses relative links and works under a repository subpath. Previously shared tool links redirect to the corresponding pages.</p>
+</main></html>

@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Star Cancellation Test</title>
+    <style>
+        /* Prevent Selection and Blue Highlights */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        /* Re-enable input selection so user can type name/age */
+        input,
+        select {
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+
+        html,
+        body {
+            overscroll-behavior: none;
+            touch-action: manipulation;
+        }
+
+        body.noScroll {
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            left: 0;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin: 6px 0 8px;
+            font-size: 20px;
+        }
+
+        #topRow {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #controls {
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #languageButtons {
+            display: flex;
+            gap: 4px;
+        }
+
+        input,
+        button,
+        select {
+            font-size: 14px;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #0b74de;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        input:disabled,
+        select:disabled {
+            background: #eee;
+            color: #888;
+        }
+
+        #canvasWrap {
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 12px;
+            background: #fff;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        #canvas {
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            touch-action: none;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #666;
+        }
+
+        #timer {
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 4px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        #statsPanel {
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 12px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            display: none;
+        }
+
+        #finalStats .starOrder {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        #finalStats table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        #finalStats th,
+        #finalStats td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        #userForm {
+            display: none;
+            margin-top: 12px;
+            gap: 8px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 1100px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        #userForm input {
+            width: 160px;
+        }
+
+        .settings {
+            margin-bottom: 8px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .settings input {
+            width: 60px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="headerArea">
+        <h1 id="pageTitle">Star Cancellation Test</h1>
+        <div style="text-align:center; font-size:13px; color:#c00; margin-bottom:5px;" id="demoNote">
+            (Stars with red lines are examples; do not cancel them)
+        </div>
+
+        <div class="settings">
+            <label id="labelSmallStars"><span>Small stars:</span> <input id="smallStarsInput" type="number"
+                    value="56"></label>
+            <label id="labelLargeStars"><span>Big stars:</span> <input id="largeStarsInput" type="number"
+                    value="52"></label>
+            <label id="labelLetters"><span>Letters:</span> <input id="lettersInput" type="number" value="13"></label>
+            <label id="labelWords"><span>Words:</span> <input id="wordsInput" type="number" value="10"></label>
+        </div>
+    </div>
+
+    <div id="topRow">
+        <div id="controls">
+            <label class="small" id="labelTimeout">Timeout (minutes):</label>
+            <select id="timeoutMinutes">
+                <option>10</option>
+                <option>5</option>
+                <option>2</option>
+            </select>
+            <button id="startBtn">Start Test</button>
+            <button id="finishBtn" disabled>Finish Test</button>
+            <button id="resetBtn">Reset Test</button>
+        </div>
+        <div id="languageButtons">
+            <button data-lang="en">English</button>
+            <button data-lang="tr">Türkçe</button>
+            <button data-lang="de">Deutsch</button>
+        </div>
+    </div>
+
+    <div id="timer">--:--</div>
+
+    <div id="canvasWrap"><canvas id="canvas"></canvas></div>
+
+    <div id="statsPanel">
+        <div id="finalStats"></div>
+    </div>
+
+    <div id="userForm">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="name" placeholder="Name">
+            <input id="surname" placeholder="Surname">
+            <input id="age" placeholder="Age" type="number">
+            <button id="downloadCsv">Download CSV</button>
+            <button id="downloadPng">Download PNG</button>
+            <button id="downloadPatternPng">Download Pattern PNG</button>
+        </div>
+        <div class="small" style="margin-top:8px">
+            CSV & PNG format: <code>XXXXXXXX_name_surname_age</code>
+        </div>
+    </div>
+
+    <script>
+        /* CONFIG */
+        const CONFIG = {
+            smallStarsCount: 56, demoSmallStars: 2, smallStarR: 17, // 34px diameter (Clinical 9mm)
+            largeStarsCount: 52, largeStarR: 26, // 52px diameter (Clinical 14mm)
+            lettersCount: 13, wordsCount: 10, wordFont: 22,
+            MAX_PLACEMENT_ATTEMPTS: 2000, minGap: 10,
+            MIN_STROKE_LEN: 6, MAX_STROKE_LEN: 115
+        };
+
+        /* STATE */
+        const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+        let DPR = window.devicePixelRatio || 1, objects = [], smallStars = [], strokes = [], rng = Math.random;
+        let testStarted = false, testFinished = false, drawEnabled = false, startTime = null, countdownInterval = null, stats = {};
+        let fileCode = "";
+        let scaleFactor = 1;
+        let lastW = 0, lastH = 0; // TRACKING DIMENSIONS
+        let scrollYBeforeLock = 0;
+        let remainingSeconds = 0;
+        let pausedAt = null;
+        let totalPausedMs = 0;
+
+        // Temporal & Side Tracking
+        let lastStrokeSide = null; // 'left' or 'right'
+        let lastStrokeTime = null; // absolute timestamp
+        let totalDwellLeft = 0;    // ms
+        let totalDwellRight = 0;   // ms
+
+        let tempStroke = null;
+        let isDrawing = false, startPoint = null;
+        let starCancelOrder = [];
+
+        /* DISABLE ZOOM HANDLER */
+        function preventZoom(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }
+
+        function preventScroll(e) {
+            if (testStarted && !testFinished) e.preventDefault();
+        }
+
+        function preventWheel(e) {
+            if (testStarted && !testFinished) e.preventDefault();
+        }
+
+        function preventKeys(e) {
+            if (!testStarted || testFinished) return;
+            const keys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Space", "Spacebar", "PageUp", "PageDown", "Home", "End"];
+            if (keys.includes(e.key)) e.preventDefault();
+        }
+
+        function handleVisibility() {
+            if (!testStarted || testFinished) return;
+            if (document.hidden) pauseTest();
+            else resumeTest();
+        }
+
+        /* LANGUAGES */
+        const LANG = {
+            en: {
+                pageTitle: 'Star Cancellation Test',
+                demoNote: '(Stars with red lines are examples; do not cancel them)',
+                labelSmallStars: 'Small stars:',
+                labelLargeStars: 'Big stars:',
+                labelLetters: 'Letters:',
+                labelWords: 'Words:',
+                labelTimeout: 'Timeout (minutes):',
+                startBtn: 'Start Test',
+                finishBtn: 'Finish Test',
+                resetBtn: 'Reset Test',
+                timeLeft: 'Time Left:',
+                paused: '(Paused)',
+                alertFill: 'Fill all fields',
+                alertTime: 'Time exceeded. Test auto-finished.',
+                results: {
+                    title: 'Results',
+                    cancelled: 'Cancelled',
+                    left: 'Left',
+                    right: 'Right',
+                    laterality: 'Laterality Index',
+                    USN: 'USN',
+                    duration: 'Duration',
+                    avgtime: 'Avg time per correct star',
+                    hitLines: 'Lines hitting a small star',
+                    missLines: 'Lines missing all small stars',
+                    dwellTitle: 'Cumulative Side Dwell Time',
+                    orderTitle: 'Cancellation order (first → last)',
+                    strokeTableHeaders: ['Stroke #', 'Star Names', 'x1', 'y1', 'x2', 'y2', 'Direction', 'Time (s)', 'Correct']
+                },
+                csv: {
+                    name: 'Name', surname: 'Surname', age: 'Age',
+                    totalSmall: 'TotalSmall', demoCount: 'DemoCount', maxScore: 'MaxScore',
+                    cancelled: 'Cancelled', left: 'Left', right: 'Right',
+                    laterality: 'LateralityIndex', USN: 'USN',
+                    duration: 'DurationSeconds', avg: 'AvgPerCorrect',
+                    hitLines: 'HitLines', missLines: 'MissLines',
+                    dwellLeft: 'TotalDwellLeft', dwellRight: 'TotalDwellRight',
+                    strokes: 'Strokes',
+                    strokeCols: ['Stroke#', 'StarNames', 'x1', 'y1', 'x2', 'y2', 'Direction', 'TimeSeconds', 'Correct']
+                },
+                dirStrings: { ltr: 'Left->Right', rtl: 'Right->Left', ttb: 'Top->Bottom', btt: 'Bottom->Top' },
+                wordsList: ["SUN", "MOON", "WATER", "HOUSE", "ROAD", "SAND", "BRANCH", "VILLAGE", "BOY", "HAND"]
+            },
+
+            tr: {
+                pageTitle: 'Yıldız Silme Testi',
+                demoNote: '(Kırmızı çizgili yıldızlar örnektir, onları çizmeyin)',
+                labelSmallStars: 'Küçük yıldızlar:',
+                labelLargeStars: 'Büyük yıldızlar:',
+                labelLetters: 'Harfler:',
+                labelWords: 'Kelimeler:',
+                labelTimeout: 'Zaman Aşımı (dakika):',
+                startBtn: 'Testi Başlat',
+                finishBtn: 'Testi Bitir',
+                resetBtn: 'Testi Sıfırla',
+                timeLeft: 'Kalan Süre:',
+                paused: '(Beklemede)',
+                alertFill: 'Tüm alanları doldurun',
+                alertTime: 'Süre doldu. Test otomatik olarak bitirildi.',
+                results: {
+                    title: 'Sonuçlar',
+                    cancelled: 'Silinenler',
+                    left: 'Sol',
+                    right: 'Sağ',
+                    laterality: 'Laterallik İndeksi',
+                    USN: 'USN',
+                    duration: 'Süre',
+                    avgtime: 'Doğru başına ort. süre',
+                    hitLines: 'En az 1 küçük yıldız içeren çizgi',
+                    missLines: 'Hiç küçük yıldız içermeyen çizgi',
+                    dwellTitle: 'Kümülatif Yan Bekleme Süresi',
+                    orderTitle: 'İşaretleme sırası (ilk → son)',
+                    strokeTableHeaders: ['Çizgi #', 'Yıldız Adları', 'x1', 'y1', 'x2', 'y2', 'Yön', 'Süre (s)', 'Doğru']
+                },
+                csv: {
+                    name: 'İsim', surname: 'Soyisim', age: 'Yaş',
+                    totalSmall: 'ToplamKüçükYıldız', demoCount: 'DemoSayısı', maxScore: 'MaksSkor',
+                    cancelled: 'Silinen', left: 'Sol', right: 'Sağ',
+                    laterality: 'LaterallikIndeksi', USN: 'USN',
+                    duration: 'SüreSaniye', avg: 'OrtSaniye',
+                    hitLines: 'YildizliCizgi', missLines: 'BossCizgi',
+                    dwellLeft: 'ToplamSolBekleme', dwellRight: 'ToplamSagBekleme',
+                    strokes: 'Çizgiler',
+                    strokeCols: ['Çizgi#', 'YıldızAdları', 'x1', 'y1', 'x2', 'y2', 'Yön', 'SüreSaniye', 'Doğru']
+                },
+                dirStrings: { ltr: 'Sol→Sağ', rtl: 'Sağ→Sol', ttb: 'Üst→Alt', btt: 'Alt→Üst' },
+                wordsList: ["TEN", "TUT", "GÜN", "KIZ", "OKU", "ADAM", "KEK", "KOL", "KAR", "STAR"]
+            },
+
+            de: {
+                pageTitle: 'Stern-Streich-Test',
+                demoNote: '(Sterne mit roten Linien sind Beispiele; nicht durchstreichen)',
+                labelSmallStars: 'Kleine Sterne:',
+                labelLargeStars: 'Große Sterne:',
+                labelLetters: 'Buchstaben:',
+                labelWords: 'Wörter:',
+                labelTimeout: 'Zeitlimit (Minuten):',
+                startBtn: 'Test Starten',
+                finishBtn: 'Test Beenden',
+                resetBtn: 'Test Zurücksetzen',
+                timeLeft: 'Verbleibende Zeit:',
+                paused: '(Pausiert)',
+                alertFill: 'Alle Felder ausfüllen',
+                alertTime: 'Zeit überschritten. Test automatisch beendet.',
+                results: {
+                    title: 'Ergebnisse',
+                    cancelled: 'Storniert',
+                    left: 'Links',
+                    right: 'Rechts',
+                    laterality: 'Lateralisierungsindex',
+                    USN: 'USN',
+                    duration: 'Dauer',
+                    avgtime: 'Durchschn. Zeit pro Treffer',
+                    hitLines: 'Linien mit ≥1 kleinem Stern',
+                    missLines: 'Linien ohne kleinen Stern',
+                    dwellTitle: 'Kumulative Seitenverweilzeit',
+                    orderTitle: 'Markierungsreihenfolge (erst → zuletzt)',
+                    strokeTableHeaders: ['Strich #', 'Sternnamen', 'x1', 'y1', 'x2', 'y2', 'Richtung', 'Zeit (s)', 'Korrekt']
+                },
+                csv: {
+                    name: 'Name', surname: 'Nachname', age: 'Alter',
+                    totalSmall: 'GesamtKlein', demoCount: 'DemoAnzahl', maxScore: 'MaxPunkte',
+                    cancelled: 'Storniert', left: 'Links', right: 'Rechts',
+                    laterality: 'Lateralisierungsindex', USN: 'USN',
+                    duration: 'DauerSekunden', avg: 'SchnittProTreffer',
+                    hitLines: 'TrefferLinien', missLines: 'FehlLinien',
+                    dwellLeft: 'GesamtLinksVerweilen', dwellRight: 'GesamtRechtsVerweilen',
+                    strokes: 'Striche',
+                    strokeCols: ['Strich#', 'Sternnamen', 'x1', 'y1', 'x2', 'y2', 'Richtung', 'ZeitSekunden', 'Korrekt']
+                },
+                dirStrings: { ltr: 'Links→Rechts', rtl: 'Rechts→Links', ttb: 'Oben→Unten', btt: 'Unten→Oben' },
+                wordsList: ["SONNE", "MOND", "WASSER", "HAUS", "STRASSE", "SAND", "AST", "DORF", "JUNGE", "HAND"]
+            }
+        };
+
+        let currentLang = 'en';
+        function applyLang(lang) {
+            currentLang = lang;
+            const t = LANG[lang];
+            document.getElementById('pageTitle').textContent = t.pageTitle;
+            if (document.getElementById('demoNote')) document.getElementById('demoNote').textContent = t.demoNote;
+
+            document.querySelector('#labelSmallStars span').textContent = t.labelSmallStars + ' ';
+            document.querySelector('#labelLargeStars span').textContent = t.labelLargeStars + ' ';
+            document.querySelector('#labelLetters span').textContent = t.labelLetters + ' ';
+            document.querySelector('#labelWords span').textContent = t.labelWords + ' ';
+
+            document.getElementById('labelTimeout').textContent = t.labelTimeout;
+            document.getElementById('startBtn').textContent = t.startBtn;
+            document.getElementById('finishBtn').textContent = t.finishBtn;
+            document.getElementById('resetBtn').textContent = t.resetBtn;
+            if (!testStarted || testFinished) {
+                document.getElementById('timer').textContent = `${t.timeLeft} --:--`;
+            } else if (pausedAt) {
+                document.getElementById('timer').textContent = `${t.timeLeft} ${formatTime(remainingSeconds)} ${t.paused}`;
+            }
+        }
+
+        /* UTILS */
+        function setCanvasSize() {
+            const wrap = document.getElementById('canvasWrap');
+            const topAreaHeight = testStarted && !testFinished ? 40 : 180; // Estimated height of controls/timer
+            const availableW = wrap.clientWidth;
+            const availableH = window.innerHeight - topAreaHeight - 40; // 40px buffer
+
+            // Locked A4 Landscape Aspect Ratio (Width / 1.41)
+            let styleW = availableW;
+            let styleH = Math.round(styleW / 1.41);
+
+            // Constrain by height if it overflows
+            if (styleH > availableH) {
+                styleH = availableH;
+                styleW = Math.round(styleH * 1.41);
+            }
+
+            DPR = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(styleW * DPR);
+            canvas.height = Math.floor(styleH * DPR);
+            canvas.style.width = styleW + 'px';
+            canvas.style.height = styleH + 'px';
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+            // Linear scaleFactor relative to A4 Desktop baseline (1100px)
+            scaleFactor = Math.max(0.35, Math.min(1.2, styleW / 1100));
+            return { w: styleW, h: styleH };
+        }
+
+        function safeFilePart(s) {
+            return (s || "").replace(/[^\w\-]+/g, '_').replace(/_+/g, '_').slice(0, 40);
+        }
+
+        function setSettingsDisabled(disabled) {
+            ['smallStarsInput', 'largeStarsInput', 'lettersInput', 'wordsInput', 'timeoutMinutes']
+                .forEach(id => document.getElementById(id).disabled = disabled);
+        }
+
+        function setLangButtonsDisabled(disabled) {
+            const btns = document.querySelectorAll('#languageButtons button');
+            btns.forEach(b => b.disabled = disabled);
+        }
+
+        function randBetween(a, b) { return a + (b - a) * rng(); }
+        // Added pad parameter for dynamic gap reduction during placement
+        function rectOverlap(a, b, gap = 0) {
+            return !(a.x + a.w + gap <= b.x || a.x >= b.x + b.w + gap || a.y + a.h + gap <= b.y || a.y >= b.y + b.h + gap);
+        }
+        function segLen(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+        function distToSegment(px, py, x1, y1, x2, y2) {
+            const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+            if (l2 === 0) return Math.hypot(px - x1, py - y1);
+            let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+        }
+
+        function lineLineIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
+            const denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+            if (denom === 0) return false;
+            const ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+            const ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+            return (ua >= 0 && ua <= 1 && ub >= 0 && ub <= 1);
+        }
+
+        function segIntersects(obj, x1, y1, x2, y2) {
+            if (obj.type !== 'small') return false;
+
+            const cx = obj.x + obj.w / 2, cy = obj.y + obj.h / 2;
+            const spikes = 5, outer = obj.r, inner = obj.r * 0.45;
+            let rot = Math.PI / 2 * 3;
+
+            const vertices = [];
+            for (let i = 0; i < spikes; i++) {
+                vertices.push({ x: cx + Math.cos(rot) * outer, y: cy + Math.sin(rot) * outer });
+                rot += Math.PI / spikes;
+                vertices.push({ x: cx + Math.cos(rot) * inner, y: cy + Math.sin(rot) * inner });
+                rot += Math.PI / spikes;
+            }
+
+            // 1. Precise check: Does the stroke cross any of the 10 edges?
+            for (let i = 0; i < vertices.length; i++) {
+                const p1 = vertices[i];
+                const p2 = vertices[(i + 1) % vertices.length];
+                if (lineLineIntersect(x1, y1, x2, y2, p1.x, p1.y, p2.x, p2.y)) return true;
+            }
+
+            // 2. Buffer/Touch check: Is the stroke VERY close to any vertex (the "tips")?
+            const buffer = 2.5; // 2.5px grace area for "touching"
+            for (const v of vertices) {
+                if (distToSegment(v.x, v.y, x1, y1, x2, y2) <= buffer) return true;
+            }
+
+            // 3. Point-in-polygon check for stroke endpoints
+            const isInside = (px, py) => {
+                let inside = false;
+                for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+                    if (((vertices[i].y > py) !== (vertices[j].y > py)) &&
+                        (px < (vertices[j].x - vertices[i].x) * (py - vertices[i].y) / (vertices[j].y - vertices[i].y) + vertices[i].x)) {
+                        inside = !inside;
+                    }
+                }
+                return inside;
+            };
+
+            return isInside(x1, y1) || isInside(x2, y2);
+        }
+
+        function getCanvasPoint(e) {
+            const r = canvas.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        /* PLACEMENT */
+        function placeObjects() {
+            CONFIG.smallStarsCount = parseInt(document.getElementById('smallStarsInput').value, 10);
+            CONFIG.largeStarsCount = parseInt(document.getElementById('largeStarsInput').value, 10);
+            CONFIG.lettersCount = parseInt(document.getElementById('lettersInput').value, 10);
+            CONFIG.wordsCount = parseInt(document.getElementById('wordsInput').value, 10);
+
+            objects = []; smallStars = [];
+            const W = canvas.width / DPR, H = canvas.height / DPR;
+            const pad = 12 * scaleFactor; // Buffer from edges
+
+            function tryPlace(w, h, areaX, areaW) {
+                const minX = areaX + pad, maxX = Math.max(minX, areaX + areaW - w - pad);
+                const minY = pad, maxY = Math.max(minY, H - h - pad);
+
+                // Phase 1: Random attempts with gap reduction
+                let currentGap = CONFIG.minGap * scaleFactor;
+                const levels = 5;
+                const attemptsPerLevel = Math.floor(CONFIG.MAX_PLACEMENT_ATTEMPTS / levels);
+
+                for (let level = 0; level < levels; level++) {
+                    for (let attempt = 0; attempt < attemptsPerLevel; attempt++) {
+                        const x = randBetween(minX, maxX), y = randBetween(minY, maxY);
+                        const c = { x, y, w, h };
+                        let ok = true;
+                        for (const o of objects) {
+                            if (rectOverlap(c, o, currentGap)) { ok = false; break; }
+                        }
+                        if (ok) return c;
+                    }
+                    currentGap *= 0.5;
+                    if (currentGap < 1) currentGap = 0;
+                }
+
+                // Phase 2: Systematic Grid Scan (Absolute Fallback)
+                // If random placement fails, scan the x/y grid to find ANY available pixel
+                const step = 4;
+                for (let sy = minY; sy <= maxY; sy += step) {
+                    for (let sx = minX; sx <= maxX; sx += step) {
+                        const c = { x: sx, y: sy, w, h };
+                        let ok = true;
+                        for (const o of objects) {
+                            if (rectOverlap(c, o, 0)) { ok = false; break; }
+                        }
+                        if (ok) return c;
+                    }
+                }
+
+                // Final safety: Return random even if overlapping (shouldn't happen with Grid Scan)
+                return { x: randBetween(minX, maxX), y: randBetween(minY, maxY), w, h };
+            }
+
+            const placeGeneric = (count, propsGen) => {
+                for (let i = 0; i < count; i++) {
+                    let o = null;
+                    const props = propsGen();
+                    const pos = tryPlace(props.w, props.h, 0, W);
+                    o = { ...props, ...pos };
+                    objects.push(o);
+                }
+            };
+
+            // PRIORITY PLACEMENT: Largest items first
+            // 1. Words
+            placeGeneric(CONFIG.wordsCount, () => {
+                const font = CONFIG.wordFont * scaleFactor;
+                const list = LANG[currentLang].wordsList;
+                const t = list[Math.floor(randBetween(0, list.length))];
+                const w = Math.max(20, t.length * font * 0.6), h = font * 1.2;
+                return { id: `W${Math.random()}`, type: 'word', text: t, font, w, h };
+            });
+
+            // 2. Large Stars
+            placeGeneric(CONFIG.largeStarsCount, () => {
+                const r = CONFIG.largeStarR * scaleFactor, w = r * 2, h = r * 2;
+                return { id: `L${Math.random()}`, type: 'large', r, w, h };
+            });
+
+            // 3. Demo Small Stars (Center)
+            for (let i = 0; i < CONFIG.demoSmallStars; i++) {
+                const r = CONFIG.smallStarR * scaleFactor, w = r * 2, h = r * 2;
+                const pos = tryPlace(w, h, W / 2 - 20 * scaleFactor, 40 * scaleFactor);
+                const o = { id: `S${i + 1}`, type: 'small', x: pos.x, y: pos.y, w, h, r, demo: true, cancelled: false };
+                objects.push(o); smallStars.push(o);
+            }
+
+            // 4. Scored Small Stars (Left/Right balanced)
+            const remaining = Math.max(0, CONFIG.smallStarsCount - CONFIG.demoSmallStars);
+            for (let i = 0; i < remaining; i++) {
+                const r = CONFIG.smallStarR * scaleFactor, w = r * 2, h = r * 2;
+                const areaX = i < remaining / 2 ? 0 : W / 2;
+                const pos = tryPlace(w, h, areaX, W / 2);
+                const o = { id: `S${i + 1 + CONFIG.demoSmallStars}`, type: 'small', x: pos.x, y: pos.y, w, h, r, demo: false, cancelled: false };
+                objects.push(o); smallStars.push(o);
+            }
+
+            // 5. Letters (Smallest/Easiest)
+            placeGeneric(CONFIG.lettersCount, () => {
+                const font = CONFIG.wordFont * scaleFactor;
+                const letters = 'ABCDEFGHIJKLMNOPQRSTVYZ'.split('');
+                const ch = letters[Math.floor(randBetween(0, letters.length))];
+                const w = font * 0.9, h = font * 1.2;
+                return { id: `T${Math.random()}`, type: 'letter', text: ch, font, w, h };
+            });
+        }
+
+        /* DRAW STAR */
+        function drawStar(cx, cy, r, color = '#000') {
+            const spikes = 5, outer = r, inner = r * 0.45;
+            let rot = Math.PI / 2 * 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outer);
+            for (let i = 0; i < spikes; i++) {
+                ctx.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer); rot += Math.PI / spikes;
+                ctx.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner); rot += Math.PI / spikes;
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        /* RENDER EVERYTHING */
+        function render() {
+            ctx.clearRect(0, 0, canvas.width / DPR, canvas.height / DPR);
+
+            for (const o of objects) {
+                const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+
+                if (o.type === 'small') {
+                    let color = o.demo ? '#888' : '#000';
+                    if (testFinished) {
+                        if (o.cancelled) color = '#000';
+                        else if (!o.demo) color = '#d9534f';
+                    }
+                    drawStar(cx, cy, o.r, color);
+
+                    if (o.demo) {
+                        ctx.strokeStyle = '#d9534f'; ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+                        ctx.moveTo(o.x, o.y + o.h); ctx.lineTo(o.x + o.w, o.y);
+                        ctx.stroke();
+                    }
+
+                    if (testFinished && o.cancelled) {
+                        ctx.fillStyle = '#0066cc';
+                        ctx.font = `${22 * scaleFactor}px Arial`;
+                        ctx.fillText(o.id, o.x, Math.max(22, o.y - 6));
+                    }
+                }
+                else if (o.type === 'large') { drawStar(cx, cy, o.r, '#000'); }
+                else if (o.type === 'letter') {
+                    ctx.fillStyle = '#000'; ctx.font = `${o.font}px Arial`;
+                    ctx.fillText(o.text, o.x, o.y + o.h * 0.85);
+                }
+                else if (o.type === 'word') {
+                    ctx.fillStyle = '#000'; ctx.font = `${o.font}px Arial`;
+                    ctx.fillText(o.text, o.x, o.y + o.h * 0.85);
+                }
+            }
+
+            strokes.forEach((s, idx) => {
+                ctx.strokeStyle = testFinished ? (s.starIds.length > 0 ? '#2eb82e' : '#d9534f') : '#007acc';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+                if (testFinished) {
+                    ctx.fillStyle = '#ff8800'; ctx.font = `${16 * scaleFactor}px Arial`;
+                    ctx.fillText(idx + 1, s.x1 + 4, s.y1 - 4);
+                }
+            });
+
+            if (tempStroke) {
+                ctx.strokeStyle = '#007acc'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(tempStroke.x1, tempStroke.y1); ctx.lineTo(tempStroke.x2, tempStroke.y2); ctx.stroke();
+            }
+        }
+
+        function computeDirection(x1, y1, x2, y2) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const code = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ltr' : 'rtl') : (dy > 0 ? 'ttb' : 'btt');
+            return { code, text: LANG[currentLang].dirStrings[code] };
+        }
+
+        function pointerDown(e) {
+            if (!drawEnabled || testFinished) return;
+            e.preventDefault();
+            startPoint = getCanvasPoint(e);
+            isDrawing = true;
+            tempStroke = { x1: startPoint.x, y1: startPoint.y, x2: startPoint.x, y2: startPoint.y };
+            render();
+        }
+        function pointerMove(e) {
+            if (!drawEnabled || testFinished || !isDrawing) return;
+            e.preventDefault();
+            const p = getCanvasPoint(e);
+            tempStroke.x2 = p.x; tempStroke.y2 = p.y;
+            render();
+        }
+        function pointerUp(e) {
+            if (!drawEnabled || testFinished || !isDrawing) return;
+            e.preventDefault();
+            const end = getCanvasPoint(e);
+            isDrawing = false;
+            const len = segLen(startPoint.x, startPoint.y, end.x, end.y);
+            if (len < CONFIG.MIN_STROKE_LEN * scaleFactor || len > CONFIG.MAX_STROKE_LEN * scaleFactor) {
+                tempStroke = null; render(); return;
+            }
+
+            let hits = [];
+            for (const s of smallStars) {
+                if (s.demo) continue;
+                if (segIntersects(s, startPoint.x, startPoint.y, end.x, end.y)) hits.push(s);
+            }
+            if (hits.length > 1) {
+                const sx = startPoint.x, sy = startPoint.y, ex = end.x, ey = end.y;
+                hits.sort((a, b) => {
+                    const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+                    const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+                    const tA = ((ax - sx) * (ex - sx) + (ay - sy) * (ey - sy)) / (((ex - sx) ** 2 + (ey - sy) ** 2) || 1);
+                    const tB = ((bx - sx) * (ex - sx) + (by - sy) * (ey - sy)) / (((ex - sx) ** 2 + (ey - sy) ** 2) || 1);
+                    return tA - tB;
+                });
+            }
+
+            let hitIds = [];
+            for (const s of hits) {
+                if (!s.cancelled) { s.cancelled = true; starCancelOrder.push(s.id); }
+                hitIds.push(s.id);
+            }
+
+            const dir = computeDirection(startPoint.x, startPoint.y, end.x, end.y);
+            const now = Date.now();
+            const timeFromStart = ((now - startTime - totalPausedMs) / 1000).toFixed(2);
+
+            // Side-dwell logic
+            const currentSide = ((startPoint.x + end.x) / 2 < (canvas.width / DPR) / 2) ? 'left' : 'right';
+            if (lastStrokeSide === currentSide && lastStrokeTime !== null) {
+                const diff = now - lastStrokeTime;
+                if (currentSide === 'left') totalDwellLeft += diff;
+                else totalDwellRight += diff;
+            }
+            lastStrokeSide = currentSide;
+            lastStrokeTime = now;
+
+            strokes.push({
+                x1: startPoint.x, y1: startPoint.y, x2: end.x, y2: end.y,
+                starIds: hitIds, starCorrect: hitIds.length > 0,
+                directionCode: dir.code, directionText: dir.text,
+                timestamp: now, timeFromStart: timeFromStart
+            });
+            tempStroke = null; render();
+        }
+
+        function startTest() {
+            testStarted = true; testFinished = false;
+            strokes = []; starCancelOrder = [];
+            startTime = Date.now();
+            drawEnabled = true;
+
+            document.addEventListener('touchstart', preventZoom, { passive: false });
+            document.addEventListener('touchmove', preventScroll, { passive: false });
+            document.addEventListener('visibilitychange', handleVisibility, { passive: true });
+            window.addEventListener('wheel', preventWheel, { passive: false });
+            window.addEventListener('keydown', preventKeys, { passive: false });
+
+            setLangButtonsDisabled(true);
+            setSettingsDisabled(true);
+
+            // Important: Hide header and Lock scroll BEFORE measuring and placing
+            document.getElementById('headerArea').style.display = 'none';
+            window.scrollTo(0, 0);
+            scrollYBeforeLock = window.scrollY;
+            document.body.classList.add("noScroll");
+
+            const dims = setCanvasSize();
+            lastW = dims.w; lastH = dims.h; // Store for orientation changes
+
+            placeObjects();
+            render();
+
+            totalPausedMs = 0;
+            pausedAt = null;
+            lastStrokeSide = null;
+            lastStrokeTime = null;
+            totalDwellLeft = 0;
+            totalDwellRight = 0;
+            document.body.style.top = `-${scrollYBeforeLock}px`;
+
+            document.getElementById('finishBtn').disabled = false;
+            document.getElementById('startBtn').disabled = true;
+
+            remainingSeconds = parseInt(document.getElementById('timeoutMinutes').value, 10) * 60;
+            document.getElementById('timer').textContent = `${LANG[currentLang].timeLeft} ${formatTime(remainingSeconds)}`;
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                remainingSeconds = Math.max(0, remainingSeconds - 1);
+                document.getElementById('timer').textContent = `${LANG[currentLang].timeLeft} ${formatTime(remainingSeconds)}`;
+                if (remainingSeconds === 0) {
+                    clearInterval(countdownInterval);
+                    finishTest();
+                    alert(LANG[currentLang].alertTime);
+                }
+            }, 1000);
+        }
+
+        function pauseTest() {
+            if (!testStarted || testFinished || !drawEnabled) return;
+            drawEnabled = false;
+            pausedAt = Date.now();
+            clearInterval(countdownInterval);
+            document.getElementById('timer').textContent = `${LANG[currentLang].timeLeft} ${formatTime(remainingSeconds)} ${LANG[currentLang].paused}`;
+        }
+
+        function resumeTest() {
+            if (!testStarted || testFinished || drawEnabled) return;
+            drawEnabled = true;
+            if (pausedAt) {
+                totalPausedMs += (Date.now() - pausedAt);
+                pausedAt = null;
+            }
+            startTimer();
+        }
+
+        function finishTest() {
+            if (!testStarted || testFinished) return;
+            testFinished = true;
+            drawEnabled = false;
+            clearInterval(countdownInterval);
+
+            if (pausedAt) {
+                totalPausedMs += (Date.now() - pausedAt);
+                pausedAt = null;
+            }
+
+            document.getElementById('timer').textContent = `${LANG[currentLang].timeLeft} 00:00`;
+
+            // Restore Zoom
+            document.removeEventListener('touchstart', preventZoom);
+            document.removeEventListener('touchmove', preventScroll);
+            document.removeEventListener('visibilitychange', handleVisibility);
+            window.removeEventListener('wheel', preventWheel);
+            window.removeEventListener('keydown', preventKeys);
+            document.body.classList.remove("noScroll");
+            document.getElementById('headerArea').style.display = 'block';
+
+            const y = scrollYBeforeLock || 0;
+            document.body.style.top = "";
+            window.scrollTo(0, y);
+            scrollYBeforeLock = 0;
+
+            render(); computeStats();
+
+            document.getElementById('statsPanel').style.display = 'block';
+            document.getElementById('userForm').style.display = 'flex';
+            document.getElementById('finishBtn').disabled = true;
+            document.getElementById('startBtn').disabled = false;
+            setLangButtonsDisabled(false);
+            setSettingsDisabled(false);
+
+            fileCode = Math.floor(Math.random() * 1e8).toString().padStart(8, '0');
+        }
+
+        function resetTest() {
+            clearInterval(countdownInterval);
+            testStarted = false; testFinished = false;
+            strokes = []; objects = []; smallStars = []; starCancelOrder = [];
+            drawEnabled = false;
+            document.removeEventListener('touchstart', preventZoom);
+            document.removeEventListener('touchmove', preventScroll);
+            document.removeEventListener('visibilitychange', handleVisibility);
+            window.removeEventListener('wheel', preventWheel);
+            window.removeEventListener('keydown', preventKeys);
+            document.body.classList.remove("noScroll");
+            document.getElementById('headerArea').style.display = 'block';
+
+            const yr = scrollYBeforeLock || 0;
+            document.body.style.top = "";
+            window.scrollTo(0, yr);
+            scrollYBeforeLock = 0;
+
+            document.getElementById('statsPanel').style.display = 'none';
+            document.getElementById('userForm').style.display = 'none';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('finishBtn').disabled = true;
+            setLangButtonsDisabled(false);
+            setSettingsDisabled(false);
+
+            document.getElementById('timer').textContent = `${LANG[currentLang].timeLeft} --:--`;
+            setCanvasSize(); render();
+        }
+
+        function computeStats() {
+            const scored = smallStars.filter(s => !s.demo);
+            const cancelled = scored.filter(s => s.cancelled).length;
+            const leftCancelled = scored.filter(s => s.cancelled && (s.x + s.w / 2) < (canvas.width / DPR) / 2).length;
+            const rightCancelled = cancelled - leftCancelled;
+            const lateralityIndex = cancelled > 0 ? leftCancelled / cancelled : 0;
+            let USN = 'None';
+            if (lateralityIndex <= 0.46) USN = 'Left'; else if (lateralityIndex >= 0.54) USN = 'Right';
+
+            const duration = Math.round((Date.now() - startTime - totalPausedMs) / 1000);
+            const avgTime = cancelled > 0 ? (duration / cancelled).toFixed(2) : '—';
+            const hitLines = strokes.filter(s => s.starCorrect).length;
+            const missLines = strokes.length - hitLines;
+
+            stats = {
+                totalSmall: smallStars.length, demoCount: smallStars.filter(s => s.demo).length,
+                maxScore: scored.length, cancelled, cancelledLeft: leftCancelled, cancelledRight: rightCancelled,
+                lateralityIndex, USN, durationSeconds: duration, avgTime, hitLines, missLines,
+                dwellLeft: (totalDwellLeft / 1000).toFixed(2),
+                dwellRight: (totalDwellRight / 1000).toFixed(2)
+            };
+
+            const r = LANG[currentLang].results;
+            let html = `<strong>${r.title}</strong><br>
+                ${r.cancelled}: ${cancelled}/${scored.length}<br>
+                ${r.left}: ${leftCancelled} | ${r.right}: ${rightCancelled}<br>
+                ${r.laterality}: ${lateralityIndex.toFixed(2)}<br>
+                ${r.USN}: ${USN}<br>
+                ${r.duration}: ${duration}s<br>
+                ${r.avgtime}: ${avgTime}s<br>
+                ${r.hitLines}: ${hitLines}<br>
+                ${r.missLines}: ${missLines}<br>
+                <strong>${r.dwellTitle}:</strong><br>
+                ${stats.dwellLeft}s | ${stats.dwellRight}s<br>`;
+
+            html += `<div class="starOrder"><strong>${r.orderTitle}:</strong> ` + (starCancelOrder.length ? starCancelOrder.join(' → ') : '—') + `</div>`;
+            html += `<div style="overflow:auto"><table><thead><tr>`;
+            r.strokeTableHeaders.forEach(h => html += `<th>${h}</th>`);
+            html += `</tr></thead><tbody>`;
+            strokes.forEach((s, i) => {
+                html += `<tr><td>${i + 1}</td><td>${s.starIds.join('|')}</td><td>${Math.round(s.x1)}</td><td>${Math.round(s.y1)}</td><td>${Math.round(s.x2)}</td><td>${Math.round(s.y2)}</td><td>${s.directionText}</td><td>${s.timeFromStart}</td><td>${s.starCorrect ? 'True' : 'False'}</td></tr>`;
+            });
+            html += `</tbody></table></div>`;
+            document.getElementById('finalStats').innerHTML = html;
+        }
+
+        function csvSafe(v) {
+            if (v === undefined || v === null) return '';
+            const s = String(v);
+            if (/[,"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+            return s;
+        }
+
+        function downloadCSV() {
+            const name = safeFilePart(document.getElementById('name').value.trim());
+            const surname = safeFilePart(document.getElementById('surname').value.trim());
+            const age = safeFilePart(document.getElementById('age').value.trim());
+            if (!name || !surname || !age) { alert(LANG[currentLang].alertFill); return; }
+
+            const c = LANG[currentLang].csv;
+            let rows = [];
+            rows.push([c.name, name], [c.surname, surname], [c.age, age], []);
+            rows.push([c.totalSmall, stats.totalSmall], [c.demoCount, stats.demoCount], [c.maxScore, stats.maxScore]);
+            rows.push([c.cancelled, stats.cancelled], [c.left, stats.cancelledLeft], [c.right, stats.cancelledRight]);
+            rows.push([c.laterality, stats.lateralityIndex], [c.USN, stats.USN]);
+            rows.push([c.duration, stats.durationSeconds], [c.avg, stats.avgTime]);
+            rows.push([c.hitLines, stats.hitLines], [c.missLines, stats.missLines]);
+            rows.push([c.dwellLeft, stats.dwellLeft], [c.dwellRight, stats.dwellRight], [], [c.strokes], c.strokeCols);
+
+            strokes.forEach((s, i) => {
+                rows.push([i + 1, s.starIds.join('|'), Math.round(s.x1), Math.round(s.y1), Math.round(s.x2), Math.round(s.y2), s.directionText, s.timeFromStart, s.starCorrect ? 'True' : 'False']);
+            });
+            rows.push([], [LANG[currentLang].results.orderTitle, starCancelOrder.join(' → ')]);
+
+            const csv = '\uFEFF' + rows.map(r => r.map(csvSafe).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `${fileCode}_${name}_${surname}_${age}.csv`; a.click();
+        }
+
+        function downloadPNG() {
+            const name = safeFilePart(document.getElementById('name').value.trim());
+            const surname = safeFilePart(document.getElementById('surname').value.trim());
+            const age = safeFilePart(document.getElementById('age').value.trim());
+            if (!name || !surname || !age) { alert(LANG[currentLang].alertFill); return; }
+
+            const exportCanvas = document.createElement("canvas");
+            exportCanvas.width = canvas.width; exportCanvas.height = canvas.height;
+            const ex = exportCanvas.getContext("2d");
+            ex.fillStyle = "#ffffff"; ex.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            ex.drawImage(canvas, 0, 0);
+
+            exportCanvas.toBlob(b => {
+                const url = URL.createObjectURL(b);
+                const a = document.createElement('a'); a.href = url;
+                a.download = `${fileCode}_${name}_${surname}_${age}.png`; a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        function downloadPatternPNG() {
+            const name = safeFilePart(document.getElementById('name').value.trim());
+            const surname = safeFilePart(document.getElementById('surname').value.trim());
+            const age = safeFilePart(document.getElementById('age').value.trim());
+            if (!name || !surname || !age) { alert(LANG[currentLang].alertFill); return; }
+
+            // Fix #1: Explicit W/H calculation for high-DPI scaling consistency
+            const W = canvas.width / DPR;
+            const H = canvas.height / DPR;
+
+            const patternCanvas = document.createElement("canvas");
+            patternCanvas.width = Math.floor(W * DPR);
+            patternCanvas.height = Math.floor(H * DPR);
+            const pctx = patternCanvas.getContext("2d");
+
+            // Fix: Draw in CSS units
+            pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+            pctx.imageSmoothingEnabled = true;
+
+            // Best practice: clear before filling
+            pctx.clearRect(0, 0, W, H);
+
+            // Safe background fill using calculated CSS W/H
+            pctx.fillStyle = "#ffffff";
+            pctx.fillRect(0, 0, W, H);
+
+            pctx.globalAlpha = 0.2;
+            smallStars.forEach(s => {
+                if (s.demo) return; // Skip demo stars
+                const cx = s.x + s.w / 2;
+                const cy = s.y + s.h / 2;
+                pctx.beginPath();
+                // Fix: dynamic radius
+                const r = Math.max(3, 0.35 * s.r);
+                pctx.arc(cx, cy, r, 0, Math.PI * 2);
+                pctx.fillStyle = "#000000";
+                pctx.fill();
+            });
+            pctx.globalAlpha = 1;
+
+            pctx.lineCap = "round";
+            strokes.forEach((s, i) => {
+                // Fix: scaleFactor consistency for mobile
+                pctx.lineWidth = 3 * scaleFactor;
+                pctx.strokeStyle = s.starCorrect ? "#2eb82e" : "#d9534f";
+
+                pctx.beginPath();
+                pctx.moveTo(s.x1, s.y1);
+                pctx.lineTo(s.x2, s.y2);
+                pctx.stroke();
+
+                pctx.fillStyle = "#ff8800";
+                pctx.font = `${18 * scaleFactor}px Arial`;
+                pctx.textBaseline = "alphabetic";
+                pctx.fillText(i + 1, s.x1 + (6 * scaleFactor), s.y1 - (6 * scaleFactor));
+            });
+
+            const midpoints = strokes.map(s => ({ mx: (s.x1 + s.x2) / 2, my: (s.y1 + s.y2) / 2 }));
+
+            function drawArrow(ctx, x1, y1, x2, y2) {
+                const head = 12 * scaleFactor;
+                const a = Math.atan2(y2 - y1, x2 - x1);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - head * Math.cos(a - Math.PI / 6), y2 - head * Math.sin(a - Math.PI / 6));
+                ctx.lineTo(x2 - head * Math.cos(a + Math.PI / 6), y2 - head * Math.sin(a + Math.PI / 6));
+                ctx.closePath(); ctx.fill();
+            }
+
+            if (midpoints.length > 1) {
+                pctx.strokeStyle = "#555"; pctx.fillStyle = "#555"; pctx.lineWidth = 2 * scaleFactor;
+                for (let i = 0; i < midpoints.length - 1; i++) {
+                    const p1 = midpoints[i], p2 = midpoints[i + 1];
+                    drawArrow(pctx, p1.mx, p1.my, p2.mx, p2.my);
+                }
+            }
+
+            patternCanvas.toBlob(b => {
+                const url = URL.createObjectURL(b);
+                const a = document.createElement('a'); a.href = url;
+                a.download = `${fileCode}_${name}_${surname}_${age}_pattern.png`; a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startTest);
+        document.getElementById('finishBtn').addEventListener('click', finishTest);
+        document.getElementById('resetBtn').addEventListener('click', resetTest);
+        document.getElementById('downloadCsv').addEventListener('click', downloadCSV);
+        document.getElementById('downloadPng').addEventListener('click', downloadPNG);
+        document.getElementById('downloadPatternPng').addEventListener('click', downloadPatternPNG);
+
+        canvas.addEventListener('pointerdown', pointerDown);
+        canvas.addEventListener('pointermove', pointerMove);
+        canvas.addEventListener('pointerup', pointerUp);
+        canvas.addEventListener('pointercancel', () => { if (isDrawing) { isDrawing = false; tempStroke = null; render(); } });
+        canvas.addEventListener('pointerleave', () => { if (isDrawing) { isDrawing = false; tempStroke = null; render(); } });
+
+        document.querySelectorAll('#languageButtons button')
+            .forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+        setCanvasSize(); render();
+        window.addEventListener('resize', () => {
+            if (testStarted && !testFinished) {
+                const oldW = lastW, oldH = lastH;
+                const dims = setCanvasSize();
+                const newW = dims.w, newH = dims.h;
+
+                if (oldW > 0 && oldH > 0) {
+                    const ratioW = newW / oldW;
+                    const ratioH = newH / oldH;
+
+                    objects.forEach(o => {
+                        o.x *= ratioW;
+                        o.y *= ratioH;
+                        o.w *= ratioW;
+                        o.h *= ratioH;
+                        if (o.r) o.r *= ratioW;
+                        if (o.font) o.font *= ratioW;
+                    });
+                    strokes.forEach(s => {
+                        s.x1 *= ratioW; s.y1 *= ratioH;
+                        s.x2 *= ratioW; s.y2 *= ratioH;
+                    });
+                }
+                lastW = newW; lastH = newH;
+                render();
+            } else if (!testStarted) {
+                setCanvasSize(); render();
+            }
+        });
+        applyLang('en');
+    </script>
+</body>
+
+</html>

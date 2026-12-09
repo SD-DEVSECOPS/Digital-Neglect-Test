@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Line Bisection Test</title>
+    <style>
+        /* Modern Reset & Base */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            background: #f8f9fa;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin: 60px 0 20px;
+            /* Increased to avoid overlap with buttons on mobile */
+            font-size: 24px;
+            color: #333;
+            text-align: center;
+        }
+
+        /* Language buttons top-right */
+        #langButtons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 20;
+        }
+
+        #langButtons button {
+            margin-left: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        #langButtons button:hover {
+            background: #f0f0f0;
+        }
+
+        #researcherForm {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        #researcherForm input {
+            width: 80%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+
+        #canvasWrap {
+            width: 100%;
+            max-width: 1200px;
+            /* Layout constraint */
+            margin-top: 15px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: none;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 70vh;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #testControls {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(248, 249, 250, 0.9);
+            backdrop-filter: blur(5px);
+            display: none;
+        }
+
+        #testControls button {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #testControls button:active {
+            opacity: 0.8;
+        }
+
+        #btnReset {
+            background: #f0ad4e;
+        }
+
+        #btnFinish {
+            background: #5bc0de;
+        }
+
+        #btnMain {
+            background: #d9534f;
+        }
+
+        #errors {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1200px;
+            max-height: 150px;
+            overflow-y: auto;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            font-family: monospace;
+            font-size: 13px;
+            display: none;
+            scroll-behavior: smooth;
+        }
+
+        #errors p {
+            margin: 4px 0;
+            border-bottom: 1px solid #f9f9f9;
+            padding-bottom: 2px;
+        }
+
+        #finalStats {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 500px;
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        #userForm {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: none;
+            text-align: center;
+        }
+
+        #userForm input {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+
+        /* Calibration Box */
+        #calibrationBox {
+            margin: 15px auto;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            font-size: 13px;
+            max-width: 400px;
+            text-align: left;
+            color: #856404;
+        }
+
+        #calibrationBox input {
+            width: 60px;
+            padding: 4px;
+            margin-left: 5px;
+        }
+
+        #startTest,
+        #submitInfo {
+            padding: 12px 30px;
+            background: #0b74de;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        #startTest:hover,
+        #submitInfo:hover {
+            background: #095fb6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="langButtons">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('tr')">Türkçe</button>
+        <button onclick="setLanguage('de')">Deutsch</button>
+    </div>
+
+    <h1 id="title">Line Bisection Test</h1>
+
+    <div id="researcherForm">
+        <p id="numLinesLabel"><b>Enter number of lines for this test:</b></p>
+        <input type="number" id="numLines" placeholder="Number of lines" min="1" max="100" value="10" required>
+
+        <div id="calibrationBox">
+            <strong id="calibTitle">Hardware Calibration (Physical Accuracy)</strong><br>
+            <span id="detectedHardware">Detected: Default (96 DPI)</span><br>
+            <label for="ppiInput">Calibration PPI:</label>
+            <input type="number" id="ppiInput" value="96" step="0.1">
+            <br>
+            <small id="calibHint">Tip: If measurements (cm) are off, adjust this value.</small>
+        </div>
+
+        <button id="startTest">Start Test</button>
+    </div>
+
+    <div id="testControls">
+        <button id="btnReset">Reset</button>
+        <button id="btnFinish">Finish</button>
+        <button id="btnMain">Main Menu</button>
+    </div>
+
+    <div id="canvasWrap">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div id="errors"></div>
+    <div id="finalStats"></div>
+
+    <div id="userForm">
+        <p id="userFormLabel"><b>Please enter participant information before downloading results:</b></p>
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="text" id="surname" placeholder="Surname" required>
+        <input type="number" id="age" placeholder="Age" required>
+        <br>
+        <button id="submitInfo">Download CSV</button>
+        <button id="exportPattern" style="background:#6c757d;">Download Pattern</button>
+
+        <hr style="margin:18px 0; opacity:.3;">
+
+        <div id="optionalSaveBox" style="text-align:left; margin-top:10px;">
+            <p id="saveBoxTitle" style="margin:0 0 8px; font-weight:600;"></p>
+
+            <label id="emailLabel" style="display:block; font-size:13px; margin:10px 0 6px;"></label>
+            <input type="email" id="email" placeholder="Email">
+
+            <label id="strokeLabel" style="display:block; font-size:13px; margin:12px 0 6px;"></label>
+
+            <div style="display:flex; gap:14px; align-items:center; font-size:14px; margin-bottom:10px;">
+                <label style="display:flex; gap:6px; align-items:center;">
+                    <input type="radio" name="stroke" value="1"> <span id="strokeYesLabel"></span>
+                </label>
+                <label style="display:flex; gap:6px; align-items:center;">
+                    <input type="radio" name="stroke" value="0"> <span id="strokeNoLabel"></span>
+                </label>
+            </div>
+
+            <button id="submitResults" style="background:#198754; margin-top:6px;"></button>
+
+            <div id="saveStatus" style="margin-top:10px; font-size:13px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                title: "Line Bisection Test",
+                numLinesLabel: "Enter number of lines for this test:",
+                startTest: "Start Test",
+                userFormLabel: "Please enter participant information before downloading results:",
+                submitInfo: "Download CSV",
+                exportPattern: "Download Pattern",
+                btnReset: "Reset",
+                btnFinish: "Finish",
+                btnMain: "Main Menu",
+                placeholders: { numLines: "Number of lines", name: "Name", surname: "Surname", age: "Age" },
+                csvHeaders: [
+                    "--- PARTICIPANT INFO ---",
+                    "Name", "Surname", "Age",
+                    "--- TEST RESULTS ---",
+                    "Total Draws", "Negative Errors", "Positive Errors",
+                    "Directional Bias (Signed Avg %)", "Overall Accuracy (Abs Avg %)", "Standard Deviation (%)",
+                    "Directional Bias (Pixels)", "Avg Error (Abs Pixels)", "Avg Error (Est. cm)", "Avg Error (Est. inch)",
+                    "Avg Negative Pixels", "Avg Positive Pixels",
+                    "Avg Negative %", "Avg Positive %", "Closest Mark %", "Biggest Miss %",
+                    "--- RAW DATA ---",
+                    "Index,pct,px,cm,inch"
+                ],
+                statsLabels: {
+                    totalDraws: "Total Draws", negErrors: "Negative Errors", posErrors: "Positive Errors",
+                    directionalBias: "Directional Bias (Signed Avg %)", overallAccuracy: "Overall Accuracy (Abs Avg %)",
+                    stdDev: "Standard Deviation (%)", avgNeg: "Avg Negative %", avgPos: "Avg Positive %",
+                    closest: "Closest Mark %", biggest: "Biggest Miss %",
+                    avgPixels: "Avg Error (Abs Pixels)", biasPixels: "Directional Bias (Pixels)",
+                    negPx: "Avg Negative Pixels", posPx: "Avg Positive Pixels",
+                    avgCm: "Avg Error (Est. cm)", avgInch: "Avg Error (Est. inch)"
+                },
+                calibration: {
+                    title: "Hardware Calibration (Physical Accuracy)",
+                    detected: "Detected Device: ",
+                    hint: "Adjust PPI if the physical measurement (cm) on screen is incorrect.",
+                    defaults: { desktop: "Desktop / Standard", ipad12: "iPad Pro 12.9\"", ipad11: "iPad Pro 11\" / Air", mini: "iPad Mini", generic: "Generic/Unknown" }
+                },
+                saveBox: {
+                    title: "(Optional) Save anonymized results:",
+                    emailLabel: "Email — if empty, nothing is saved",
+                    strokeLabel: "Have you had a prior stroke?",
+                    strokeYes: "Yes", strokeNo: "No",
+                    saveBtn: "Save Results"
+                },
+                alerts: {
+                    fillAll: "Please fill all fields.",
+                    validNumLines: "Please enter a valid number of lines (1-100).",
+                    noDrawings: "No drawings yet. Please bisect at least one line.",
+                    noData: "No data recorded for this session.",
+                    strokeTooLong: "Stroke too long! Please draw a shorter mark.",
+                    strokeRequired: "Please select stroke status before saving."
+                },
+                confirms: {
+                    reset: "Restart current test? Current progress will be lost.",
+                    finish: "Finish test early and calculate results?",
+                    main: "Return to Main Menu? Data will be lost."
+                }
+            },
+            tr: {
+                title: "Çizgi Bölme Testi",
+                numLinesLabel: "Bu test için çizgi sayısı:",
+                startTest: "Teste Başla",
+                userFormLabel: "Sonuçları indirmeden önce katılımcı bilgilerini giriniz:",
+                submitInfo: "CSV Kaydet",
+                exportPattern: "Şablonu İndir (PNG)",
+                btnReset: "Yeniden Başla",
+                btnFinish: "Bitir",
+                btnMain: "Ana Sayfa",
+                placeholders: { numLines: "Çizgi sayısı", name: "İsim", surname: "Soyisim", age: "Yaş" },
+                csvHeaders: [
+                    "--- KATILIMCI BİLGİLERİ ---",
+                    "İsim", "Soyisim", "Yaş",
+                    "--- TEST SONUÇLARI ---",
+                    "Toplam Çizim", "Negatif Hatalar", "Pozitif Hatalar",
+                    "Yönsel Sapma (İşaretli Ortalama Hata %)", "Genel Doğruluk Hatası (Mutlak Ortalama Hata %)", "Standart Sapma (%)",
+                    "Yönsel Sapma (Piksel)", "Ort. Hata (Piksel)", "Ort. Hata (Tahmini cm)", "Ort. Hata (Tahmini inch)",
+                    "Ort. Negatif Piksel", "Ort. Pozitif Piksel",
+                    "Negatif Hataların Ortalaması (%)", "Pozitif Hataların Ortalaması (%)",
+                    "En Yakın İşaretleme %", "En Uzak İşaretleme %",
+                    "--- HAM VERİ ---",
+                    "Sıra,pct,px,cm,inch"
+                ],
+                statsLabels: {
+                    totalDraws: "Toplam Çizim", negErrors: "Negatif Hatalar", posErrors: "Pozitif Hatalar",
+                    directionalBias: "Yönsel Sapma (İşaretli Ortalama Hata %)", overallAccuracy: "Genel Doğruluk Hatası (Mutlak Ortalama Hata %)",
+                    stdDev: "Standart Sapma (%)", avgNeg: "Negatif Hataların Ortalaması (%)", avgPos: "Pozitif Hataların Ortalaması (%)",
+                    closest: "En Yakın İşaretleme %", biggest: "En Uzak İşaretleme %",
+                    avgPixels: "Ort. Hata (Piksel)", biasPixels: "Yönsel Sapma (Piksel)",
+                    negPx: "Ort. Negatif Piksel", posPx: "Ort. Pozitif Piksel",
+                    avgCm: "Ort. Hata (Tahmini cm)", avgInch: "Ort. Hata (Tahmini inch)"
+                },
+                calibration: {
+                    title: "Donanım Kalibrasyonu (Fiziksel Doğruluk)",
+                    detected: "Algılanan Cihaz: ",
+                    hint: "Ekrandaki cm ölçümü hatalıysa PPI değerini güncelleyin.",
+                    defaults: { desktop: "Masaüstü / Standart", ipad12: "iPad Pro 12.9\"", ipad11: "iPad Pro 11\" / Air", mini: "iPad Mini", generic: "Bilinmeyen" }
+                },
+                saveBox: {
+                    title: "(Opsiyonel) Sonuçları anonim olarak kaydetmek için:",
+                    emailLabel: "Email — girmezsen kaydetmeyiz",
+                    strokeLabel: "Daha önce inme (stroke) geçirdiniz mi?",
+                    strokeYes: "Evet", strokeNo: "Hayır",
+                    saveBtn: "Sonuçları Kaydet"
+                },
+                alerts: {
+                    fillAll: "Lütfen tüm alanları doldurun.",
+                    validNumLines: "Lütfen geçerli bir çizgi sayısı girin (1-100).",
+                    noDrawings: "Henüz çizim yapılmadı. Lütfen en az bir çizgiyi bölün.",
+                    noData: "Henüz veri kaydedilmedi.",
+                    strokeTooLong: "Çizgi çok uzun! Lütfen daha kısa bir işaretleme yapın.",
+                    strokeRequired: "Kaydetmeden önce inme durumunu seçmelisiniz."
+                },
+                confirms: {
+                    reset: "Mevcut testi yeniden başlatmak istediğinize emin misiniz? İlerleme silinecektir.",
+                    finish: "Testi erken bitirip sonuçları hesaplamak istiyor musunuz?",
+                    main: "Ana menüye dönmek istiyor musunuz? Veriler silinecektir."
+                }
+            },
+            de: {
+                title: "Linienhalbierungstest",
+                numLinesLabel: "Anzahl der Linien für diesen Test:",
+                startTest: "Test Starten",
+                userFormLabel: "Bitte Teilnehmerinformationen vor dem Herunterladen der Ergebnisse eingeben:",
+                submitInfo: "CSV Speichern",
+                exportPattern: "Muster Speichern (PNG)",
+                btnReset: "Neustarten",
+                btnFinish: "Beenden",
+                btnMain: "Hauptmenü",
+                placeholders: { numLines: "Anzahl der Linien", name: "Name", surname: "Nachname", age: "Age" },
+                csvHeaders: [
+                    "--- TEILNEHMERINFORMATIONEN ---",
+                    "Vorname", "Nachname", "Alter",
+                    "--- TESTERGEBNISSE ---",
+                    "Gesamtzeichnungen", "Negative Fehler", "Positive Fehler",
+                    "Richtungsfehler (Durchschnitt %)", "Genauigkeitsfehler (Durchschnitt %)", "Standardabweichung (%)",
+                    "Richtungsfehler (Pixel)", "Durchschn. Fehler (Pixel)", "Durchschn. Fehler (Gesch. cm)", "Durchschn. Fehler (Gesch. inch)",
+                    "Durchschn. Negative Pixel", "Durchschn. Positive Pixel",
+                    "Durchschnitt Negative Fehler (%)", "Durchschnitt Positive Fehler (%)",
+                    "Nächster Marker %", "Weitester Marker %",
+                    "--- ROHDATEN ---",
+                    "Index,pct,px,cm,inch"
+                ],
+                statsLabels: {
+                    totalDraws: "Gesamtzeichnungen", negErrors: "Negative Fehler", posErrors: "Positive Fehler",
+                    directionalBias: "Richtungsfehler (Durchschnitt %)", overallAccuracy: "Genauigkeitsfehler (Durchschnitt %)",
+                    stdDev: "Standardabweichung (%)", avgNeg: "Durchschnitt Negative Fehler (%)", avgPos: "Durchschnitt Positive Fehler (%)",
+                    closest: "Nächster Marker %", biggest: "Weitester Marker %",
+                    avgPixels: "Durchschn. Fehler (Pixel)", biasPixels: "Richtungsfehler (Pixel)",
+                    negPx: "Durchschn. Negative Pixel", posPx: "Durchschn. Positive Pixel",
+                    avgCm: "Durchschn. Fehler (Gesch. cm)", avgInch: "Durchschn. Fehler (Gesch. inch)"
+                },
+                calibration: {
+                    title: "Hardware-Kalibrierung (Physische Genauigkeit)",
+                    detected: "Erkanntes Gerät: ",
+                    hint: "Passen Sie den PPI an, wenn die cm-Messung auf dem Bildschirm falsch ist.",
+                    defaults: { desktop: "Desktop / Standard", ipad12: "iPad Pro 12.9\"", ipad11: "iPad Pro 11\" / Air", mini: "iPad Mini", generic: "Unbekannt" }
+                },
+                saveBox: {
+                    title: "(Optional) Ergebnisse anonym speichern:",
+                    emailLabel: "Email — falls leer, wird nichts gespeichert",
+                    strokeLabel: "Hatten Sie bereits einen Schlaganfall?",
+                    strokeYes: "Ja", strokeNo: "Nein",
+                    saveBtn: "Ergebnisse Speichern"
+                },
+                alerts: {
+                    fillAll: "Bitte füllen Sie alle Felder aus.",
+                    validNumLines: "Bitte geben Sie eine gültige Anzahl an Linien ein (1-100).",
+                    noDrawings: "Noch keine Zeichnungen. Bitte halbieren Sie mindestens eine Linie.",
+                    noData: "Keine Daten für diese Sitzung aufgezeichnet.",
+                    strokeTooLong: "Linie zu lang! Bitte zeichnen Sie eine kürzere Markierung.",
+                    strokeRequired: "Bitte wählen Sie den Schlaganfall-Status vor dem Speichern."
+                },
+                confirms: {
+                    reset: "Aktuellen Test neustarten? Der Fortschritt geht verloren.",
+                    finish: "Test vorzeitig beenden und Ergebnisse berechnen?",
+                    main: "Zurück zum Hauptmenü? Daten gehen verloren."
+                }
+            }
+        };
+
+        let LANG = "en";
+        let testFinished = false;
+
+        function detectLanguage() {
+            const lang = navigator.language.toLowerCase();
+            if (lang.startsWith("tr")) LANG = "tr";
+            else if (lang.startsWith("de")) LANG = "de";
+            else LANG = "en";
+        }
+
+        function applyLanguage() {
+            const t = translations[LANG];
+            document.getElementById("title").textContent = t.title;
+            document.getElementById("numLinesLabel").textContent = t.numLinesLabel;
+            document.getElementById("startTest").textContent = t.startTest;
+
+            document.getElementById("btnReset").textContent = t.btnReset;
+            document.getElementById("btnFinish").textContent = t.btnFinish;
+            document.getElementById("btnMain").textContent = t.btnMain;
+
+            document.getElementById("userFormLabel").textContent = t.userFormLabel;
+            document.getElementById("submitInfo").textContent = t.submitInfo;
+            document.getElementById("exportPattern").textContent = t.exportPattern;
+            document.getElementById("numLines").placeholder = t.placeholders.numLines;
+            document.getElementById("name").placeholder = t.placeholders.name;
+            document.getElementById("surname").placeholder = t.placeholders.surname;
+            document.getElementById("age").placeholder = t.placeholders.age;
+
+            // Optional Save Box Localization
+            document.getElementById("saveBoxTitle").textContent = t.saveBox.title;
+            document.getElementById("emailLabel").textContent = t.saveBox.emailLabel;
+            document.getElementById("strokeLabel").textContent = t.saveBox.strokeLabel;
+            document.getElementById("strokeYesLabel").textContent = t.saveBox.strokeYes;
+            document.getElementById("strokeNoLabel").textContent = t.saveBox.strokeNo;
+            document.getElementById("submitResults").textContent = t.saveBox.saveBtn;
+
+            // Update Calibration UI
+            document.getElementById("calibTitle").textContent = t.calibration.title;
+            document.getElementById("calibHint").textContent = t.calibration.hint;
+            updateHardwareDisplay();
+
+            if (testFinished) calculateStats();
+        }
+
+        function setLanguage(l) { LANG = l; applyLanguage(); }
+
+        detectLanguage();
+
+        const API_BASE = "https://lbt-api.sdswat93.workers.dev";
+        const EMAIL_SALT = "601b76274dc69137a5ad48fc279c35bc";
+
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let lineLength = 0, startX = 0, startY = 0, trueMidpointX = 0;
+        let totalDraws = 10, drawCount = 0, errors = [], lineHistory = [];
+        let userLine = null, drawing = false, stats = {};
+        let currentPPI = 96;
+
+        function updateHardwareDisplay() {
+            const t = translations[LANG].calibration;
+            const res = autoDetectPPI();
+            document.getElementById("detectedHardware").textContent = t.detected + res.name;
+            if (!document.getElementById("ppiInput")._manuallyEdited) {
+                document.getElementById("ppiInput").value = res.ppi;
+                currentPPI = res.ppi;
+            }
+        }
+
+        function autoDetectPPI() {
+            const sw = window.screen.width, sh = window.screen.height;
+            const maxS = Math.max(sw, sh), minS = Math.min(sw, sh);
+            const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+            const names = translations[LANG].calibration.defaults;
+
+            // Common iOS Devices Logical PPI mapping (Safer Detection)
+            if (isApple) {
+                // iPad Pro 12.9" - Logik: 1024x1366
+                if (maxS === 1366 && minS === 1024) return { name: names.ipad12, ppi: 132.5 };
+                // iPad Pro 11" / Air - Logik: [1194, 1180, 1112]
+                if ([1194, 1180, 1112].includes(maxS)) return { name: names.ipad11, ppi: 132.0 };
+                // iPad Mini 6 - Logik: 744x1133
+                if (maxS === 1133 && minS === 744) return { name: names.mini, ppi: 163.0 };
+
+                return { name: "Apple Generic", ppi: 121 };
+            }
+            if (!('ontouchend' in document)) return { name: names.desktop, ppi: 96 };
+            return { name: names.generic, ppi: 96 };
+        }
+
+        document.getElementById("ppiInput").addEventListener("input", (e) => {
+            currentPPI = parseFloat(e.target.value) || 96;
+            e.target._manuallyEdited = true;
+        });
+
+        applyLanguage();
+
+        // DRIFT PROTECTION: Explicitly track the last logical width/height to calculate ratios accurately
+        let lastW = 0, lastH = 0;
+        let DPR = 1;
+
+        function resizeCanvas() {
+            const wrap = document.getElementById('canvasWrap');
+            if (wrap.style.display === 'none') return;
+
+            const newStyleW = wrap.clientWidth;
+            const newStyleH = Math.round(window.innerHeight * 0.70);
+
+            if (newStyleW === 0) return; // Hidden or folded
+
+            DPR = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(newStyleW * DPR);
+            canvas.height = Math.floor(newStyleH * DPR);
+            canvas.style.width = newStyleW + 'px';
+            canvas.style.height = newStyleH + 'px';
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+            // If we have existing geometry, scale it based on the previous logical dimensions
+            if (lastW > 0 && lastH > 0 && (lastW !== newStyleW || lastH !== newStyleH)) {
+                const ratioW = newStyleW / lastW;
+                const ratioH = newStyleH / lastH;
+
+                startX *= ratioW;
+                lineLength *= ratioW;
+                trueMidpointX = startX + lineLength / 2;
+                startY *= ratioH;
+
+                if (userLine) {
+                    userLine.x1 *= ratioW; userLine.x2 *= ratioW;
+                    userLine.y1 *= ratioH; userLine.y2 *= ratioH;
+                }
+
+                if (lineHistory.length) {
+                    const pxToCm = 2.54 / currentPPI;
+                    lineHistory = lineHistory.map(h => ({
+                        ...h,
+                        startX: h.startX * ratioW,
+                        startY: h.startY * ratioH,
+                        lineLength: h.lineLength * ratioW,
+                        trueMidpointX: h.trueMidpointX * ratioW,
+                        markX: h.markX * ratioW,
+                        markY: h.markY * ratioH,
+                        errorPx: h.errorPx * ratioW,
+                        errorCm: (h.errorPx * ratioW) * pxToCm,
+                        errorInch: (h.errorPx * ratioW) / currentPPI
+                    }));
+                }
+            }
+
+            lastW = newStyleW;
+            lastH = newStyleH;
+
+            if (lineLength > 0) {
+                drawCanvas();
+            } else {
+                if (drawCount < totalDraws) drawLine();
+            }
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        function drawLine() {
+            if (testFinished) return;
+            const W = canvas.width / DPR;
+            const H = canvas.height / DPR;
+
+            // CLINICAL JS CAP: Explicitly cap the line length at 600px in code (matches 1200px container logic)
+            lineLength = Math.min(600, W / 2);
+
+            startX = Math.random() * (W - lineLength);
+            const minY = H * 0.2;
+            const maxY = H * 0.8;
+            startY = minY + Math.random() * (maxY - minY);
+            trueMidpointX = startX + lineLength / 2;
+            drawCanvas();
+        }
+
+        function drawCanvas() {
+            const W = canvas.width / DPR;
+            const H = canvas.height / DPR;
+            ctx.clearRect(0, 0, W, H);
+
+            if (lineLength > 0) {
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(startX + lineLength, startY);
+                ctx.lineWidth = 5; ctx.strokeStyle = "#333"; ctx.stroke();
+            }
+            if (userLine) {
+                const dist = Math.sqrt((userLine.x2 - userLine.x1) ** 2 + (userLine.y2 - userLine.y1) ** 2);
+                ctx.beginPath();
+                ctx.moveTo(userLine.x1, userLine.y1);
+                ctx.lineTo(userLine.x2, userLine.y2);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = dist > 200 ? "#d9534f" : "#0b74de";
+                ctx.stroke();
+            }
+        }
+
+        function getCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDraw(x, y) { if (testFinished) return; drawing = true; userLine = { x1: x, y1: y, x2: x, y2: y }; drawCanvas(); }
+        function moveDraw(x, y) { if (!drawing || testFinished) return; userLine.x2 = x; userLine.y2 = y; drawCanvas(); }
+
+        function segmentParamT(x1, y1, x2, y2, px, py) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const denom = dx * dx + dy * dy;
+            if (denom < 1e-9) return null;
+            return ((px - x1) * dx + (py - y1) * dy) / denom;
+        }
+
+        function getLineIntersection(x1, y1, x2, y2, x3, y3, x4, y4) {
+            const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+            if (Math.abs(denom) < 1e-6) return null;
+            const px = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / denom;
+            const py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denom;
+
+            const t = segmentParamT(x1, y1, x2, y2, px, py);
+            if (t === null || t < 0 || t > 1) return null;
+            return { x: px, y: py };
+        }
+
+        function endDraw() {
+            if (!drawing || testFinished) return;
+            drawing = false;
+            const L = userLine;
+
+            const dist = Math.sqrt((L.x2 - L.x1) ** 2 + (L.y2 - L.y1) ** 2);
+            if (dist > 200) {
+                userLine = null; drawCanvas(); return;
+            }
+
+            const I = getLineIntersection(L.x1, L.y1, L.x2, L.y2, startX, startY, startX + lineLength, startY);
+            if (!I) { userLine = null; drawCanvas(); return; }
+
+            const onTestLine = I.x >= startX && I.x <= startX + lineLength && Math.abs(I.y - startY) < 1.5;
+            if (!onTestLine) { userLine = null; drawCanvas(); return; }
+
+            const error = I.x - trueMidpointX;
+            const percentageError = (error / (lineLength / 2)) * 100;
+            const clamped = Math.max(-100, Math.min(100, percentageError));
+
+            errors.push(clamped);
+            const errorCm = error * (2.54 / currentPPI);
+            const errorInch = error / currentPPI;
+
+            const ppiUsed = currentPPI;
+            lineHistory.push({
+                index: drawCount + 1,
+                startX, startY, lineLength, trueMidpointX,
+                markX: I.x, markY: I.y,
+                errorPct: clamped,
+                errorPx: error,
+                ppiUsed,
+                errorCm: error * (2.54 / ppiUsed),
+                errorInch: error / ppiUsed
+            });
+
+            const errorsDiv = document.getElementById("errors");
+            const lineMsg = document.createElement("p");
+            const sign = clamped >= 0 ? "+" : "-";
+            lineMsg.textContent = `${LANG === 'tr' ? 'Çizim' : (LANG === 'de' ? 'Zeichnung' : 'Draw')} ${drawCount + 1}: ${sign}${Math.abs(clamped).toFixed(2)}% (${error.toFixed(1)}px / ${Math.abs(errorCm).toFixed(2)}cm)`;
+            errorsDiv.appendChild(lineMsg);
+            errorsDiv.scrollTop = errorsDiv.scrollHeight;
+
+            drawCount++; userLine = null;
+
+            if (drawCount === totalDraws) {
+                testFinished = true;
+                calculateStats();
+                document.getElementById("userForm").style.display = "block";
+                document.getElementById("finalStats").style.display = "block";
+                unlockScreen();
+                return;
+            }
+            drawLine();
+        }
+
+        function calculateStats() {
+            if (!errors.length) {
+                document.getElementById("finalStats").innerHTML = translations[LANG].alerts.noData;
+                stats = {};
+                return;
+            }
+            const negErrors = errors.filter(e => e < 0);
+            const posErrors = errors.filter(e => e > 0);
+            const negCount = negErrors.length; const posCount = posErrors.length;
+            const meanAbsError = errors.map(e => Math.abs(e)).reduce((a, b) => a + b, 0) / errors.length;
+            const signedAverage = errors.reduce((a, b) => a + b, 0) / errors.length;
+            const meanNeg = negCount ? negErrors.reduce((a, b) => a + b, 0) / negCount : 0;
+            const meanPos = posCount ? posErrors.reduce((a, b) => a + b, 0) / posCount : 0;
+
+            const absErrors = errors.map(e => ({ val: e, abs: Math.abs(e) }));
+            absErrors.sort((a, b) => a.abs - b.abs);
+            const closestMark = absErrors[0].val;
+            const biggestMiss = absErrors[absErrors.length - 1].val;
+
+            const stdDev = Math.sqrt(errors.map(e => (e - signedAverage) ** 2).reduce((a, b) => a + b, 0) / errors.length);
+
+            const allPx = lineHistory.map(h => h.errorPx);
+            const negPxArr = allPx.filter(p => p < 0);
+            const posPxArr = allPx.filter(p => p > 0);
+
+            const biasPx = allPx.reduce((a, b) => a + b, 0) / allPx.length;
+            const absAvgPx = allPx.map(p => Math.abs(p)).reduce((a, b) => a + b, 0) / allPx.length;
+            const avgNegPx = negPxArr.length ? negPxArr.reduce((a, b) => a + b, 0) / negPxArr.length : 0;
+            const avgPosPx = posPxArr.length ? posPxArr.reduce((a, b) => a + b, 0) / posPxArr.length : 0;
+
+            const absAvgCm = absAvgPx * (2.54 / currentPPI);
+            const absAvgInch = absAvgPx / currentPPI;
+
+            stats = { signedAverage, meanAbsError, meanNeg, meanPos, negCount, posCount, closestMark, biggestMiss, stdDev, biasPx, absAvgPx, avgNegPx, avgPosPx, absAvgCm, absAvgInch };
+            const labels = translations[LANG].statsLabels;
+            document.getElementById("finalStats").innerHTML = `
+                <strong>${labels.totalDraws}: ${errors.length}</strong><br>
+                ${labels.negErrors}: ${negCount}<br>
+                ${labels.posErrors}: ${posCount}<br><hr>
+                ${labels.directionalBias}: ${signedAverage.toFixed(2)}%<br>
+                ${labels.overallAccuracy}: ${meanAbsError.toFixed(2)}%<br>
+                ${labels.stdDev}: ${stdDev.toFixed(2)}%<br><hr>
+                ${labels.biasPixels}: ${biasPx.toFixed(1)}px<br>
+                ${labels.avgPixels}: ${absAvgPx.toFixed(1)}px<br>
+                ${labels.avgCm}: ${absAvgCm.toFixed(2)}cm<br>
+                ${labels.avgInch}: ${absAvgInch.toFixed(2)}in<br><hr>
+                ${labels.negPx}: ${avgNegPx.toFixed(1)}px<br>
+                ${labels.posPx}: ${avgPosPx.toFixed(1)}px<br><hr>
+                ${labels.avgNeg}: ${meanNeg.toFixed(2)}%<br>
+                ${labels.avgPos}: ${meanPos.toFixed(2)}%<br>
+                ${labels.closest}: ${closestMark.toFixed(2)}%<br>
+                ${labels.biggest}: ${biggestMiss.toFixed(2)}%
+            `;
+        }
+
+        canvas.addEventListener("pointerdown", e => { e.preventDefault(); const p = getCoords(e.clientX, e.clientY); startDraw(p.x, p.y); });
+        canvas.addEventListener("pointermove", e => { e.preventDefault(); const p = getCoords(e.clientX, e.clientY); moveDraw(p.x, p.y); });
+        canvas.addEventListener("pointerup", e => { e.preventDefault(); endDraw(); });
+        canvas.addEventListener("pointercancel", () => { drawing = false; userLine = null; drawCanvas(); });
+
+        function safeFilePart(s) {
+            return (s || "").replace(/[^\w\-]+/g, '_').replace(/_+/g, '_').slice(0, 40);
+        }
+
+        async function sha256Hex(str) {
+            const enc = new TextEncoder().encode(str);
+            const buf = await crypto.subtle.digest("SHA-256", enc);
+            const bytes = Array.from(new Uint8Array(buf));
+            return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        async function participantIdFromEmail(email) {
+            const norm = (email || "").trim().toLowerCase();
+            return sha256Hex(norm + "|" + EMAIL_SALT);
+        }
+
+        document.getElementById("submitInfo").addEventListener("click", () => {
+            const name = document.getElementById("name").value.trim();
+            const surname = document.getElementById("surname").value.trim();
+            const age = document.getElementById("age").value.trim();
+            if (!name || !surname || !age) { alert(translations[LANG].alerts.fillAll); return; }
+
+            const uniqueCode = Math.floor(Math.random() * 1e8).toString().padStart(8, '0');
+            const t = translations[LANG].csvHeaders;
+            let csvContent = "\uFEFF";
+
+            // 1. Participant Info
+            csvContent += `"${t[0]}"\n"${t[1]}",${name}\n"${t[2]}",${surname}\n"${t[3]}",${age}\n\n`;
+
+            // 2. Test Results (Aligned with Finish Screen)
+            csvContent += `"${t[4]}"\n`;
+            csvContent += `"${t[5]}",${errors.length}\n`;
+            csvContent += `"${t[6]}",${stats.negCount}\n`;
+            csvContent += `"${t[7]}",${stats.posCount}\n\n`;
+
+            csvContent += `"${t[8]}",${stats.signedAverage.toFixed(2)}\n`;
+            csvContent += `"${t[9]}",${stats.meanAbsError.toFixed(2)}\n`;
+            csvContent += `"${t[10]}",${stats.stdDev.toFixed(2)}\n\n`;
+
+            csvContent += `"${t[11]}",${stats.biasPx.toFixed(1)}\n`;
+            csvContent += `"${t[12]}",${stats.absAvgPx.toFixed(1)}\n`;
+            csvContent += `"${t[13]}",${stats.absAvgCm.toFixed(2)}\n`;
+            csvContent += `"${t[14]}",${stats.absAvgInch.toFixed(2)}\n\n`;
+
+            csvContent += `"${t[15]}",${stats.avgNegPx.toFixed(1)}\n`;
+            csvContent += `"${t[16]}",${stats.avgPosPx.toFixed(1)}\n\n`;
+
+            csvContent += `"${t[17]}",${stats.meanNeg.toFixed(2)}\n`;
+            csvContent += `"${t[18]}",${stats.meanPos.toFixed(2)}\n`;
+            csvContent += `"${t[19]}",${stats.closestMark.toFixed(2)}\n`;
+            csvContent += `"${t[20]}",${stats.biggestMiss.toFixed(2)}\n\n`;
+
+            // 3. Raw Data
+            csvContent += `"${t[21]}"\n${t[22]}\n`;
+            lineHistory.forEach((h) => csvContent += `${h.index},${h.errorPct.toFixed(2)},${h.errorPx.toFixed(1)},${h.errorCm.toFixed(2)},${h.errorInch.toFixed(2)}\n`);
+
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            const fileName = `${uniqueCode}_${safeFilePart(name)}_${safeFilePart(surname)}_${age}.csv`;
+            link.setAttribute("href", URL.createObjectURL(blob));
+            link.setAttribute("download", fileName);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        });
+
+        document.getElementById("exportPattern").addEventListener("click", () => {
+            const name = document.getElementById("name").value.trim();
+            const surname = document.getElementById("surname").value.trim();
+            const age = document.getElementById("age").value.trim();
+            if (!name || !surname || !age) { alert(translations[LANG].alerts.fillAll); return; }
+            if (!lineHistory.length) { alert(translations[LANG].alerts.noData); return; }
+
+            const exportCanvas = document.createElement("canvas");
+            const exCtx = exportCanvas.getContext("2d");
+            const exportDPR = 2; // High quality
+
+            const margin = 50;
+            const lineSpacing = 70;
+            const maxLineLen = Math.max(...lineHistory.map(h => h.lineLength));
+            const maxW = maxLineLen + 350;
+
+            exportCanvas.width = (maxW) * exportDPR;
+            exportCanvas.height = (lineHistory.length * lineSpacing + margin * 2) * exportDPR;
+
+            exCtx.scale(exportDPR, exportDPR);
+            exCtx.fillStyle = "white";
+            exCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+            lineHistory.forEach((h, i) => {
+                const y = margin + i * lineSpacing;
+                exCtx.fillStyle = "#666";
+                exCtx.font = "bold 14px Arial";
+                exCtx.fillText(`L${h.index}`, 10, y + 5);
+
+                const centerX = (maxW / 2);
+                const drawStartX = centerX - (h.lineLength / 2);
+                const drawMidX = drawStartX + (h.lineLength / 2);
+                const drawMarkX = drawMidX + (h.markX - h.trueMidpointX);
+
+                exCtx.beginPath();
+                exCtx.moveTo(drawStartX, y);
+                exCtx.lineTo(drawStartX + h.lineLength, y);
+                exCtx.lineWidth = 3;
+                exCtx.strokeStyle = "black";
+                exCtx.stroke();
+
+                exCtx.beginPath();
+                exCtx.arc(drawMidX, y, 3, 0, Math.PI * 2);
+                exCtx.fillStyle = "red";
+                exCtx.fill();
+
+                exCtx.beginPath();
+                exCtx.moveTo(drawMarkX, y - 12);
+                exCtx.lineTo(drawMarkX, y + 12);
+                exCtx.lineWidth = 2;
+                exCtx.strokeStyle = "#0b74de";
+                exCtx.stroke();
+
+                exCtx.fillStyle = "#333";
+                exCtx.font = "bold 11px monospace";
+                const sign = h.errorPct > 0 ? "+" : "";
+                const pxToCm = 2.54 / (h.ppiUsed || currentPPI);
+                exCtx.fillText(`${sign}${h.errorPct.toFixed(2)}% (${Math.abs(h.errorPx * pxToCm).toFixed(2)}cm)`, drawStartX + h.lineLength + 15, y + 4);
+            });
+
+            const uniqueCode = Math.floor(Math.random() * 1e8).toString().padStart(8, '0');
+            const fileName = `Pattern_${uniqueCode}_${safeFilePart(name)}_${safeFilePart(surname)}_${age}.png`;
+            const pngDataUrl = exportCanvas.toDataURL("image/png");
+
+            // iPad/iPhone Safari fix only.
+            // Other devices keep the original download behavior unchanged.
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+            if (isIOS) {
+                try {
+                    // Convert the already-created PNG data URL to a real File synchronously
+                    // so Safari can hand it to the native share/save sheet.
+                    const parts = pngDataUrl.split(",");
+                    const mime = parts[0].match(/:(.*?);/)[1];
+                    const binary = atob(parts[1]);
+                    const bytes = new Uint8Array(binary.length);
+
+                    for (let i = 0; i < binary.length; i++) {
+                        bytes[i] = binary.charCodeAt(i);
+                    }
+
+                    const file = new File([bytes], fileName, { type: mime });
+
+                    if (navigator.share &&
+                        (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+                        navigator.share({
+                            files: [file],
+                            title: fileName
+                        }).catch(() => {});
+                        return;
+                    }
+
+                    // Fallback for older iOS/iPadOS versions.
+                    const blobUrl = URL.createObjectURL(file);
+                    const iosLink = document.createElement("a");
+                    iosLink.download = fileName;
+                    iosLink.href = blobUrl;
+                    document.body.appendChild(iosLink);
+                    iosLink.click();
+                    document.body.removeChild(iosLink);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+                    return;
+                } catch (e) {
+                    // If the iOS-specific path fails, fall through to the original behavior.
+                }
+            }
+
+            // Original behavior for all non-iOS devices.
+            const link = document.createElement("a");
+            link.download = fileName;
+            link.href = pngDataUrl;
+            link.click();
+        });
+
+        document.getElementById("submitResults").addEventListener("click", async () => {
+            const statusEl = document.getElementById("saveStatus");
+            statusEl.textContent = "";
+            statusEl.style.color = "#333";
+
+            // 0) SAYFA HTTPS mi? (mixed content fix)
+            if (location.protocol !== "https:" && location.hostname !== "localhost") {
+                statusEl.textContent = "Open this page over HTTPS to use remote saving.";
+                statusEl.style.color = "#b02a37";
+                return;
+            }
+
+            // 1) Email opsiyonel ama kaydetmek için gerekli
+            const email = (document.getElementById("email").value || "").trim();
+            if (!email) {
+                statusEl.textContent = "Enter an email to use optional remote saving.";
+                statusEl.style.color = "#856404";
+                return;
+            }
+
+            // 2) Yaş kontrol
+            const age = parseInt(document.getElementById("age").value.trim(), 10);
+            if (!Number.isFinite(age) || age < 1 || age > 120) {
+                statusEl.textContent = "Enter a valid age.";
+                statusEl.style.color = "#b02a37";
+                return;
+            }
+
+            // 3) stroke (mandatory for save)
+            const strokeVal = document.querySelector('input[name="stroke"]:checked')?.value;
+            if (!strokeVal) {
+                alert(translations[LANG].alerts.strokeRequired);
+                return;
+            }
+            const stroke = parseInt(strokeVal);
+
+            // 4) sonuç var mı?
+            if (!lineHistory.length || !errors.length || !stats || !Number.isFinite(stats.signedAverage)) {
+                statusEl.textContent = "Finish the test before saving.";
+                statusEl.style.color = "#b02a37";
+                return;
+            }
+
+            // 5) canvas ölçüleri (CSS px)
+            const wrap = document.getElementById("canvasWrap");
+            const canvasCssW = Math.round(wrap.clientWidth);
+            const canvasCssH = Math.round(window.innerHeight * 0.70);
+
+            // 6) participant_id
+            let participant_id;
+            try {
+                participant_id = await participantIdFromEmail(email);
+            } catch (e) {
+                statusEl.textContent = "Could not generate the participant identifier.";
+                statusEl.style.color = "#b02a37";
+                return;
+            }
+
+            const payload = {
+                participant_id,
+                age,
+                total_draw: errors.length,
+                directional_bias_pct: Number(stats.signedAverage),
+                overall_accuracy_pct: Number(stats.meanAbsError),
+                std_dev_pct: Number(stats.stdDev),
+                canvas_px_w: canvasCssW,
+                canvas_px_h: canvasCssH,
+                stroke
+            };
+
+            // 7) REQUEST (NETWORK HATASINI GERÇEK MESAJLA YAKALA)
+            const url = `${API_BASE}/api/results`;
+
+            try {
+                statusEl.textContent = "Saving...";
+                statusEl.style.color = "#0f5132";
+
+                // timeout ekledim: request takılı kalmasın
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 12000);
+
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                    signal: ctrl.signal
+                });
+
+                clearTimeout(t);
+
+                const text = await res.text(); // önce text oku
+                let data = {};
+                try { data = JSON.parse(text); } catch { data = { raw: text }; }
+
+                if (!res.ok || !data.ok) {
+                    statusEl.textContent = `Could not save: HTTP ${res.status} - ${data?.error || data?.raw || "Unknown error"}`;
+                    statusEl.style.color = "#b02a37";
+                    return;
+                }
+
+                statusEl.textContent = "Results saved.";
+                statusEl.style.color = "#0f5132";
+            } catch (e) {
+                // BURASI ÖNEMLİ: gerçek network sebebini gösterir
+                const msg =
+                    (e?.name === "AbortError") ? "The server did not respond within 12 seconds." :
+                        (e?.message || "Network error");
+                statusEl.textContent = `Could not save: ${msg}`;
+                statusEl.style.color = "#b02a37";
+            }
+        });
+
+        function lockScreen() {
+            document.body.style.overflow = 'hidden';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function unlockScreen() {
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById("startTest").addEventListener("click", () => {
+            const n = parseInt(document.getElementById("numLines").value);
+            if (!n || n <= 0 || n > 100) { alert(translations[LANG].alerts.validNumLines); return; }
+            totalDraws = n;
+            drawCount = 0;
+            errors = [];
+            lineHistory = [];
+            testFinished = false;
+
+            document.getElementById("title").style.display = "none";
+            document.getElementById("researcherForm").style.display = "none";
+            document.getElementById("testControls").style.display = "flex";
+            document.getElementById("canvasWrap").style.display = "block";
+            document.getElementById("errors").style.display = "block";
+            document.getElementById("errors").innerHTML = "";
+            document.getElementById("finalStats").style.display = "none";
+            document.getElementById("userForm").style.display = "none";
+
+            lockScreen();
+            resizeCanvas();
+        });
+
+        document.getElementById("btnReset").addEventListener("click", () => {
+            if (!confirm(translations[LANG].confirms.reset)) return;
+            drawCount = 0;
+            errors = [];
+            lineHistory = [];
+            testFinished = false;
+            userLine = null;
+            lineLength = 0;
+            drawing = false;
+            document.getElementById("errors").innerHTML = "";
+            document.getElementById("finalStats").style.display = "none";
+            document.getElementById("userForm").style.display = "none";
+            drawLine();
+        });
+
+        document.getElementById("btnFinish").addEventListener("click", () => {
+            if (testFinished) return;
+            if (!errors.length) { alert(translations[LANG].alerts.noDrawings); return; }
+            if (!confirm(translations[LANG].confirms.finish)) return;
+            testFinished = true;
+            totalDraws = drawCount;
+            calculateStats();
+            document.getElementById("userForm").style.display = "block";
+            document.getElementById("finalStats").style.display = "block";
+            unlockScreen();
+        });
+
+        document.getElementById("btnMain").addEventListener("click", () => {
+            if (!confirm(translations[LANG].confirms.main)) return;
+            testFinished = false;
+            drawCount = 0;
+            errors = [];
+            lineHistory = [];
+            userLine = null;
+            lineLength = 0;
+            drawing = false;
+
+            document.getElementById("title").style.display = "block";
+            document.getElementById("researcherForm").style.display = "block";
+            document.getElementById("testControls").style.display = "none";
+            document.getElementById("canvasWrap").style.display = "none";
+            document.getElementById("errors").style.display = "none";
+            document.getElementById("finalStats").style.display = "none";
+            document.getElementById("userForm").style.display = "none";
+            unlockScreen();
+        });
+    </script>
+</body>
+
+</html>
